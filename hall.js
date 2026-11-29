@@ -232,6 +232,7 @@ export async function buildHall(ctx) {
     scene.add(grp);   // 2026-11-23：前の行の注に scene.add が入りこみ、めくりが出ていなかった
     let cur = null;
     out.mekuri = {
+      group: grp,   // 2026-11-29：終わりに、めくりから線の生き物が抜け出す位置
       set(main, small) { cur = [main, small]; draw(main, small); flipG.visible = false; },
       // 前の札を写しにして、上へめくり上げる（u: 0→1）
       flipTo(main, small) {
