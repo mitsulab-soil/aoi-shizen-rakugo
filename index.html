@@ -173,7 +173,7 @@
 #nukeru{position:fixed;left:0;top:0;width:min(32vw,190px);height:min(32vw,190px);pointer-events:none;z-index:40;opacity:0;transform:translate(-50%,-50%);will-change:transform,opacity}
 #nukeru svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 2px rgba(40,20,5,.9)) drop-shadow(0 0 8px rgba(255,190,110,.5))}
 #nukeru path,#nukeru circle,#nukeru ellipse{fill:none;stroke:#f1d49a;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-@media (max-width:767px){#nukeru{width:130px;height:130px}#nukeru path,#nukeru circle,#nukeru ellipse{stroke-width:3.2}body.h #hint .inv,#hint .inv{font-size:.74em;line-height:1.55;margin-bottom:.3em}#hint .inv b{display:none}}   /* 2026-11-30 スマホ：線を太く・さそいの文の帯を小さく */
+@media (max-width:767px){#nukeru{width:130px;height:130px}#nukeru path,#nukeru circle,#nukeru ellipse{stroke-width:3.2}body.h #hint .inv,#hint .inv{font-size:.86em;line-height:1.55;margin-bottom:.3em}#hint .inv b{display:none}}   /* 2026-11-30 スマホ：線を太く・さそいの文の帯を小さく */
 </style>
 </head>
 <body>
@@ -496,7 +496,7 @@ import('./yose.js').catch(err => { console.error(err); window.__errs = (window._
     var inv=document.querySelector('.inv'), ground=/^(kumo|mimizu|inu)$/.test(slug), x1=x0>innerWidth/2?innerWidth+120:-120, y1=ground?Math.min(innerHeight+80,y0+innerHeight*.35):Math.max(-120,y0-innerHeight*.45);   /* 2026-11-30 抜け出した生き物は、画面の外へ（地を這うものは下へ、飛ぶものは上へ） */
     el.innerHTML='<svg viewBox="0 0 100 100">'+d+'</svg>';
     var ps=el.querySelectorAll('path,circle,ellipse'); ps.forEach(function(p){var L=200;try{L=p.getTotalLength()}catch(e){} p.style.strokeDasharray=L; p.style.strokeDashoffset=RM?0:L;});
-    var t0=performance.now(), dur=RM?600:6400;
+    var t0=performance.now(), dur=RM?600:8000;
     (function step(now){ var k=Math.min(1,(now-t0)/dur), draw=Math.min(1,k/.3), fly=Math.max(0,(k-.3)/.7), e=fly<.5?2*fly*fly:1-Math.pow(-2*fly+2,2)/2;
       ps.forEach(function(p){ p.style.strokeDashoffset=(parseFloat(p.style.strokeDasharray)||0)*(1-draw); });
       var x=x0+(x1-x0)*e, y=y0+(y1-y0)*e-(ground?0:Math.sin(e*Math.PI)*innerHeight*.12), s=.35+.65*Math.min(1,k/.3), rot=RM?0:Math.sin(now/700)*6;
