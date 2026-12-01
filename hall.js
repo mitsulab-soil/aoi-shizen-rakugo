@@ -518,23 +518,24 @@ export async function buildHall(ctx) {
         g.font = '400 24px "Klee One", serif'; g.fillStyle = '#5a2216'; g.fillText('演目の釦を押してください', w / 2, h * 0.86); });
       const signM = new THREE.MeshStandardMaterial({ map: signTex, emissive: 0xffd9a0, emissiveMap: signTex, emissiveIntensity: 0.55, roughness: 0.8 });
       const sign = new THREE.Mesh(new THREE.PlaneGeometry(KW - 0.1, 0.25), signM); sign.position.set(0, KH - 0.08, KD / 2 + 0.004); kb.add(sign);
-      // 押しボタンの盤（二列×四段＝八席）。札に演目名、下に真鍮の輪と象牙色の釦
+      // 押しボタンの盤（八席は二列×四段、九席は三列×三段）。札に演目名、下に真鍮の輪と象牙色の釦
       const panelTex = canvasTex(256, 512, (g, w, h) => { g.fillStyle = '#2a1712'; g.fillRect(0, 0, w, h); g.globalAlpha = 0.18; for (let y = 0; y < h; y += 2) { g.fillStyle = rnd(y + 801) > 0.5 ? '#000' : '#6a3a28'; g.fillRect(0, y, w, 1); } g.globalAlpha = 1; });
       const panel = new THREE.Mesh(new THREE.PlaneGeometry(KW - 0.12, 0.98), new THREE.MeshStandardMaterial({ map: panelTex, roughness: 0.55 })); panel.position.set(0, 0.98, KD / 2 + 0.003); kb.add(panel);
       const capGeo = new THREE.CylinderGeometry(0.036, 0.04, 0.05, 28), ringGeo = new THREE.TorusGeometry(0.046, 0.01, 10, 32);
       out.kbButtons = {};
       ENM.forEach((e, i) => {
-        const col = i % 2, row = Math.floor(i / 2), cx = (col ? 1 : -1) * 0.185, cy = 1.36 - row * 0.235;
+        const C3 = ENM.length > 8, ST = 0.235;   /* 2026-12-01 九席：三列×三段にそろえる */
+        const col = C3 ? i % 3 : i % 2, row = Math.floor(i / (C3 ? 3 : 2)), cx = C3 ? (col - 1) * 0.245 : (col ? 1 : -1) * 0.185, cy = 1.36 - row * ST;
         const lt = canvasTex(512, 192, (g, w, h) => { g.scale(2, 2); w = 256; h = 96;   /* 2026-11-27 筆の字（欅など）がつぶれた → 倍の解像度 */ washi(g, w, h, 900 + i, '#efe6cf'); g.strokeStyle = '#3a2416'; g.lineWidth = 4; g.strokeRect(2, 2, w - 4, h - 4);
           g.fillStyle = '#6a140c'; g.font = '600 30px "Klee One", serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(e.no.replace(/ /g, ''), 12, 22);
           g.fillStyle = '#100c0a'; g.textAlign = 'center'; let fs = 50; g.font = `400 ${fs}px ${YF}, PottaOne, serif`; while (g.measureText(e.t).width > w - 36 && fs > 24) { fs -= 2; g.font = `400 ${fs}px ${YF}, PottaOne, serif`; } g.strokeStyle = '#100c0a'; g.lineWidth = 1.6; g.lineJoin = 'round'; g.strokeText(e.t, w / 2 + 8, h * 0.62); g.fillText(e.t, w / 2 + 8, h * 0.62);   /* 2026-11-27 細い筆の字がかすれた → 縁を足して太く */ });
-        const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.1), new THREE.MeshStandardMaterial({ map: lt, roughness: 0.85, emissive: 0xffe2b0, emissiveMap: lt, emissiveIntensity: 0.12 }));
+        const lab = new THREE.Mesh(new THREE.PlaneGeometry(C3 ? 0.235 : 0.34, C3 ? 0.088 : 0.1), new THREE.MeshStandardMaterial({ map: lt, roughness: 0.85, emissive: 0xffe2b0, emissiveMap: lt, emissiveIntensity: 0.12 }));
         lab.position.set(cx, cy, KD / 2 + 0.006); kb.add(lab);
         const ring = new THREE.Mesh(ringGeo, brass); ring.position.set(cx, cy - 0.11, KD / 2 + 0.006); kb.add(ring);
         const capM = new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.35, emissive: 0xff9a40, emissiveIntensity: 0.0 });
         const cap = new THREE.Mesh(capGeo, capM); cap.rotation.x = Math.PI / 2; cap.position.set(cx, cy - 0.11, KD / 2 + 0.02); kb.add(cap);
         // 押しやすさ：札と釦をまとめた見えない当たり（一段 0.235 の高さ＝スマホの画で 44px 以上になるよう木戸の目を寄せる）
-        const hit = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.23, 0.12), new THREE.MeshBasicMaterial({ visible: false }));
+        const hit = new THREE.Mesh(new THREE.BoxGeometry(C3 ? 0.24 : 0.36, 0.23, 0.12), new THREE.MeshBasicMaterial({ visible: false }));
         hit.position.set(cx, cy - 0.04, KD / 2 + 0.05); hit.userData.slug = e.slug; hit.userData.mat = capM; kb.add(hit); out.boardHits.push(hit);
         out.kbButtons[e.slug] = { cap, z0: cap.position.z, t: -1, title: e.t, no: e.no.replace(/ /g, '') };
       });

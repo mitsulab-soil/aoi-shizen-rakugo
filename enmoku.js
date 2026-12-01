@@ -1,4 +1,4 @@
-// Qualia/rakugo の 8 席（台本・科学の線・典拠は mitsulab の台本から写した。前の画面〈douga.html〉と同じ中身）
+// Qualia/rakugo の 9 席（台本・科学の線・典拠は mitsulab の台本から写した。前の画面〈douga.html〉と同じ中身）
 export const ENM = [
  { slug:"hachi", no:"其 の 一", t:"蜂の目", r:"はちのめ", en:"The Bee's Eyes", kimono:"山吹（やまぶき）",
    lead:"花は、人には読めない字で看板を出している。蜂の目に映る紫外線と、見えにくい赤の噺。", d:301,
@@ -69,6 +69,14 @@ export const ENM = [
         ["織姫（ベガ）と彦星（アルタイル）は 14.4 光年ほど離れ、光でも約 14 年半かかる。","国立天文台「七夕について教えて」 <a href='https://www.nao.ac.jp/faq/a0309.html'>nao.ac.jp</a>"],
         ["（本題）シリウス（おおいぬ座）はおよそ 8.6 光年。","名古屋市科学館「一等星データノート 2011」 <a href='https://www.ncsm.city.nagoya.jp/study/astro/major_stars_data.pdf'>ncsm.city.nagoya.jp</a>"]],
    warn:"枕草子の段の数は本により異なります。" },
+ { slug:"hae", no:"其 の 九", t:"蠅と亀の一日", r:"はえとかめのいちにち", en:"A Day for the Fly and the Turtle", kimono:"青磁（せいじ）",
+   lead:"同じ一日を、みんな同じこまかさで見ているわけではない。蠅のすばしこさと亀ののんびりが、見ているこまの細かさの違いに見えてくる噺。", d:326,
+   fic:"本題のご隠居・八っつぁん・かかあは作り話です。まくらの「こちらの手が、ゆっくり降りてくるように見えている」はたとえで、目のこまかさ（臨界融合頻度）は、体で感じる時間の長さそのものではありません。",
+   invite:"参道や公園で蠅か亀を見かけたら、少しのあいだ、その生き物の動きと、自分のまばたきを見比べてみる。",
+   src:[["1961 年、P. ラックがヒロズキンバエの複眼に点滅する光を当て、網膜電図（目が光に応えて出す電気）で、点滅への応答を測った。","P. Ruck (1961) \"Photoreceptor cell response and flicker fusion frequency in the compound eye of the fly, <i>Lucilia sericata</i>\", <i>Biological Bulletin</i> 120(3): 375–383 <a href='https://doi.org/10.2307/1539540'>doi.org</a>"],
+        ["点滅が一本の光に溶ける境目を臨界融合頻度という。背骨のある生き物で比べると、体が小さく代謝が高い種ほど高い傾向がある。表の値は、人 およそ 60、オサガメ およそ 15。","K. Healy ほか (2013) \"Metabolic rate and body size are linked with perception of temporal information\", <i>Animal Behaviour</i> 86(4): 685–696 <a href='https://doi.org/10.1016/j.anbehav.2013.06.018'>doi.org</a>"],
+        ["体で感じる時間の長さは、いまのところ人でしか測れていない（言葉で答える・同じ長さを再現する、などの方法）。","S. Grondin (2010) \"Timing and time perception\", <i>Attention, Perception, &amp; Psychophysics</i> 72(3): 561–582 <a href='https://doi.org/10.3758/APP.72.3.561'>doi.org</a>"]],
+   warn:"臨界融合頻度は光の明るさで変わります。人の 60 は、条件をそろえて比べたときの代表の値です。池の亀の値は、この噺では言っていません。" },
 ];
 
 // 噺に重ねる Qualia の層（hall.js の buildQualia）。re＝その層に触れる台詞（本題だけを見る）。label＝重ねているものの札（模式であることを書く）
@@ -81,4 +89,5 @@ export const QL = {
   keyaki:  { re: /空気|光|葉|炭|目方|重さ|空/, label: '重ねている層：空気から幹へ（木の乾いた重さのおよそ半分は炭素で、その炭素は空気中の二酸化炭素から取りこまれる・模式）' },
   shashin: { re: /写|露光|動|止ま|留守|がらん/, label: '重ねている層：写真機のゆっくりした目（動いていたものは写らない・模式）' },
   hoshi:   { re: /星|光|年|遅|夜空|シリウス/, label: '重ねている層：遅れて届く星の光（出た年がばらばらの光・模式）' },
+  hae:     { re: /蠅|亀|こま|目|細か|粗/, label: '重ねている層：見ているこまの細かさ（細かく刻む目と、粗く刻む目のちがいの模式）' },
 };

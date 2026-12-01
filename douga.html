@@ -5,9 +5,9 @@
 <meta name="tdm-reservation" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Qualia/yose</title>
-<meta name="description" content="Qualia/yose ── 碧が、蜂やみみずや犬や写真機の受けとっている世界を、噺に訳して語る落語。聞いたあと、いつもの花や土や道や夜空の見え方が変わる 8 席。mitsulab">
+<meta name="description" content="Qualia/yose ── 碧が、蜂やみみずや犬や写真機の受けとっている世界を、噺に訳して語る落語。聞いたあと、いつもの花や土や道や夜空の見え方が変わる 9 席。mitsulab">
 <meta property="og:title" content="Qualia/yose ／ mitsulab">
-<meta property="og:description" content="森の見える高座で、碧が語る Qualia/yose。ほかの生き物や機械の受けとり方を、噺に訳した 8 席。">
+<meta property="og:description" content="森の見える高座で、碧が語る Qualia/yose。ほかの生き物や機械の受けとり方を、噺に訳した 9 席。">
 <meta property="og:image" content="img/hp_card_640x400.webp">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -130,7 +130,7 @@
     .bar{padding:0 var(--ml-gutter)} .bar .ml-en{display:none}
     .koza{min-height:600px} .koza .text{padding:0 var(--ml-gutter) 36px} .koza svg.lines{display:none}
     .koza .veil{background:linear-gradient(180deg,rgba(3,6,15,.5) 0,rgba(3,6,15,0) 18%,rgba(3,6,15,0) 40%,rgba(3,6,15,.9) 72%,var(--ml-bg) 100%)}
-    .mekuri{top:calc(var(--bar-h) + 18px);right:var(--ml-gutter);padding:14px 9px} .mekuri .t{font-size:26px}
+    .mekuri{top:calc(var(--bar-h) + 18px);right:var(--ml-gutter);padding:14px 9px} .mekuri .t{font-size:26px} .mekuri .t.long{font-size:17px;letter-spacing:.04em}
     .koza .act .ml-btn{flex:1 1 auto}
     .list{grid-template-columns:repeat(5,128px)}
     .ml-panel{padding:14px var(--ml-gutter)}
@@ -214,7 +214,7 @@
           <li>姿：碧の 3D は VRoid Studio で作ったもの。会場（窓の外に森の見える高座の間・袖の幕・行灯・提灯・めくり・座布団・客席、窓の外の町屋と夜空）は three.js で描いたものです。森の写真・樹皮・板・シダの質感は <a href="https://polyhaven.com/">Poly Haven</a> の CC0 素材です。</li>
           <li>字幕：台本の文をそのまま出しています。書体は <strong>Klee One</strong>（Fontworks・SIL Open Font License 1.1）。字幕は画面の下の真ん中に、縁取りのある字で出します。</li>
           <li>音：出囃子・受け囃子、扇子で床を打つ音・すする音は、数式から合成した音です（録音や既存の曲は使っていません）。客席の笑い声は入れていません。</li>
-          <li>所作と表情：羽織を脱ぐ、上下（かみしも）、扇子・手拭いの見立て、人物ごとの顔と姿勢、礼は、落語の解説記事から原理を学んで型にしたものです（2026-10-20 に、8 席を同じ高座で書き出しました）。</li>
+          <li>所作と表情：羽織を脱ぐ、上下（かみしも）、扇子・手拭いの見立て、人物ごとの顔と姿勢、礼は、落語の解説記事から原理を学んで型にしたものです（2026-10-20 に、9 席を同じ高座で書き出しました）。</li>
           <li lang="en">Voice: VOICEVOX:冥鳴ひまり (Japanese). Figure made with VRoid Studio; the hall is drawn with three.js; forest, bark, wood and fern textures from Poly Haven (CC0). Subtitle typeface: Klee One (OFL). All sounds other than the voices are synthesized; no audience laughter.</li>
         </ul>
       </details>
@@ -310,6 +310,14 @@ const W = [
         ["織姫（ベガ）と彦星（アルタイル）は 14.4 光年ほど離れ、光でも約 14 年半かかる。","国立天文台「七夕について教えて」 <a href='https://www.nao.ac.jp/faq/a0309.html'>nao.ac.jp</a>"],
         ["（本題）シリウス（おおいぬ座）はおよそ 8.6 光年。","名古屋市科学館「一等星データノート 2011」 <a href='https://www.ncsm.city.nagoya.jp/study/astro/major_stars_data.pdf'>ncsm.city.nagoya.jp</a>"]],
    warn:"枕草子の段の数は本により異なります。" },
+ { slug:"hae", no:"其 の 九", t:"蠅と亀の一日", r:"はえとかめのいちにち", en:"A Day for the Fly and the Turtle", kimono:"青磁（せいじ）",
+   lead:"同じ一日を、みんな同じこまかさで見ているわけではない。蠅のすばしこさと亀ののんびりが、見ているこまの細かさの違いに見えてくる噺。", d:326,
+   fic:"本題のご隠居・八っつぁん・かかあは作り話です。まくらの「こちらの手が、ゆっくり降りてくるように見えている」はたとえで、目のこまかさ（臨界融合頻度）は、体で感じる時間の長さそのものではありません。",
+   invite:"参道や公園で蠅か亀を見かけたら、少しのあいだ、その生き物の動きと、自分のまばたきを見比べてみる。",
+   src:[["1961 年、P. ラックがヒロズキンバエの複眼に点滅する光を当て、網膜電図（目が光に応えて出す電気）で、点滅への応答を測った。","P. Ruck (1961) \"Photoreceptor cell response and flicker fusion frequency in the compound eye of the fly, <i>Lucilia sericata</i>\", <i>Biological Bulletin</i> 120(3): 375–383 <a href='https://doi.org/10.2307/1539540'>doi.org</a>"],
+        ["点滅が一本の光に溶ける境目を臨界融合頻度という。背骨のある生き物で比べると、体が小さく代謝が高い種ほど高い傾向がある。表の値は、人 およそ 60、オサガメ およそ 15。","K. Healy ほか (2013) \"Metabolic rate and body size are linked with perception of temporal information\", <i>Animal Behaviour</i> 86(4): 685–696 <a href='https://doi.org/10.1016/j.anbehav.2013.06.018'>doi.org</a>"],
+        ["体で感じる時間の長さは、いまのところ人でしか測れていない（言葉で答える・同じ長さを再現する、などの方法）。","S. Grondin (2010) \"Timing and time perception\", <i>Attention, Perception, &amp; Psychophysics</i> 72(3): 561–582 <a href='https://doi.org/10.3758/APP.72.3.561'>doi.org</a>"]],
+   warn:"臨界融合頻度は光の明るさで変わります。人の 60 は、条件をそろえて比べたときの代表の値です。池の亀の値は、この噺では言っていません。" },
 ];
 // 2026-10-13 画面の作り直し：高座（いまの演目）＋番組（めくり 5 枚）＋さそい＋折りたたみ（典拠・作り話・つくり）。
 // 動画の向きは画面の形で自動（縦持ちは縦・ほかは横。英語は横だけ）。明るい表示の切りかえは外した。
@@ -337,7 +345,7 @@ function show(slug) {
   cur = w.slug; stop();
   $("#posterImg").src = `img/${cur}_${en ? "en_" : ""}poster.webp`;
   $("#posterV").srcset = `img/${cur}_poster_v.webp`;   // 縦持ちの高座の絵は縦のポスター（字幕なしのコマ。英語でも同じ絵）
-  $("#mNo").textContent = w.no; $("#mT").textContent = w.t;
+  $("#mNo").textContent = w.no; $("#mT").textContent = w.t; $("#mT").classList.toggle("long", w.t.length > 5);
   $("#title").textContent = en ? w.en : w.t;
   $("#title").lang = en ? "en" : "ja";
   $("#yomi").innerHTML = en ? `${w.t}　<span class="ml-en">${w.r}</span>` : `${w.r}　<span class="ml-en">${w.en}</span>`;
@@ -383,7 +391,7 @@ document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click"
 // ?lang=en で英語・#keyaki や ?e=keyaki で演目を選んで開く（前の版の #slug のリンクもそのまま効く）
 try {
   const q = new URLSearchParams(location.search);
-  // 2026-10-20：英語は保留（本人）。8 席は日本語だけなので ?lang=en でも日本語で開く
+  // 2026-10-20：英語は保留（本人）。9 席は日本語だけなので ?lang=en でも日本語で開く
   const h = location.hash.replace("#", ""), e = q.get("e");
   if (W.some(x => x.slug === h)) cur = h; else if (W.some(x => x.slug === e)) cur = e;
 } catch (e) {}
