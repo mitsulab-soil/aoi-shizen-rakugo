@@ -527,7 +527,7 @@ export async function buildHall(ctx) {
         const C3 = ENM.length > 8, ST = 0.235;   /* 2026-12-01 九席：三列×三段にそろえる */
         const col = C3 ? i % 3 : i % 2, row = Math.floor(i / (C3 ? 3 : 2)), cx = C3 ? (col - 1) * 0.245 : (col ? 1 : -1) * 0.185, cy = 1.36 - row * ST;
         const lt = canvasTex(512, 192, (g, w, h) => { g.scale(2, 2); w = 256; h = 96;   /* 2026-11-27 筆の字（欅など）がつぶれた → 倍の解像度 */ washi(g, w, h, 900 + i, '#efe6cf'); g.strokeStyle = '#3a2416'; g.lineWidth = 4; g.strokeRect(2, 2, w - 4, h - 4);
-          g.fillStyle = '#6a140c'; g.font = '600 30px "Klee One", serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(e.no.replace(/ /g, ''), 12, 22);
+          g.fillStyle = '#6a140c'; g.font = '600 36px "Klee One", serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(e.no.replace(/ /g, ''), 10, 20);
           g.fillStyle = '#100c0a'; g.textAlign = 'center'; let fs = 50; g.font = `400 ${fs}px ${YF}, PottaOne, serif`; while (g.measureText(e.t).width > w - 36 && fs > 24) { fs -= 2; g.font = `400 ${fs}px ${YF}, PottaOne, serif`; } g.strokeStyle = '#100c0a'; g.lineWidth = 1.6; g.lineJoin = 'round'; g.strokeText(e.t, w / 2 + 8, h * 0.62); g.fillText(e.t, w / 2 + 8, h * 0.62);   /* 2026-11-27 細い筆の字がかすれた → 縁を足して太く */ });
         const lab = new THREE.Mesh(new THREE.PlaneGeometry(C3 ? 0.235 : 0.34, C3 ? 0.088 : 0.1), new THREE.MeshStandardMaterial({ map: lt, roughness: 0.85, emissive: 0xffe2b0, emissiveMap: lt, emissiveIntensity: 0.12 }));
         lab.position.set(cx, cy, KD / 2 + 0.006); kb.add(lab);
