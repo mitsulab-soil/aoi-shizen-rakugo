@@ -513,10 +513,13 @@ export async function buildHall(ctx) {
       box(KW + 0.08, 0.05, KD + 0.08, darkWood, 0, KH + 0.125, 0, kb);             // 天板
       for (const sx of [-1, 1]) box(0.03, KH, 0.03, brass, sx * (KW / 2 + 0.005), KH / 2 + 0.1, KD / 2 + 0.005, kb);   // 角の真鍮
       // 頭の看板（灯の入る擦りガラスに墨の字）
-      const signTex = canvasTex(512, 160, (g, w, h) => { washi(g, w, h, 777, '#efe2c2');
-        g.fillStyle = '#120d0a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `400 84px ${YF}, PottaOne, serif`; g.fillText('きっぷ', w / 2, h * 0.46);
-        g.font = '400 24px "Klee One", serif'; g.fillStyle = '#5a2216'; g.fillText('演目の釦を押してください', w / 2, h * 0.86); });
-      const signM = new THREE.MeshStandardMaterial({ map: signTex, emissive: 0xffd9a0, emissiveMap: signTex, emissiveIntensity: 0.55, roughness: 0.8 });
+      const GO = '"Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif';
+      const signTex = canvasTex(512, 160, (g, w, h) => { g.fillStyle = '#16181a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#8a8e90'; g.lineWidth = 3; g.strokeRect(3, 3, w - 6, h - 6);
+        g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#e9ecee'; g.font = `700 64px ${GO}`; g.fillText('入場券', 22, h * 0.36);
+        g.font = `500 22px ${GO}`; g.fillStyle = '#aeb4b8'; g.fillText('ご希望の演目を押してください', 24, h * 0.8);
+        g.fillStyle = '#080404'; g.fillRect(268, 22, 222, 70); g.strokeStyle = '#555'; g.lineWidth = 2; g.strokeRect(268, 22, 222, 70);
+        g.fillStyle = '#ff8a2a'; g.shadowColor = '#ff7a10'; g.shadowBlur = 8; g.textAlign = 'left'; g.font = `700 28px ${GO}`; g.fillText('木戸銭', 280, 42); g.textAlign = 'right'; g.font = `700 40px ${GO}`; g.fillText('¥ 0', 478, 68); g.shadowBlur = 0; });
+      const signM = new THREE.MeshStandardMaterial({ map: signTex, emissive: 0xffd9a0, emissiveMap: signTex, emissiveIntensity: 0.7, roughness: 0.6 });
       const sign = new THREE.Mesh(new THREE.PlaneGeometry(KW - 0.1, 0.25), signM); sign.position.set(0, KH - 0.08, KD / 2 + 0.004); kb.add(sign);
       // 押しボタンの盤（八席は二列×四段、九席は三列×三段）。札に演目名、下に真鍮の輪と象牙色の釦
       const panelTex = canvasTex(256, 512, (g, w, h) => { g.fillStyle = '#2a1712'; g.fillRect(0, 0, w, h); g.globalAlpha = 0.18; for (let y = 0; y < h; y += 2) { g.fillStyle = rnd(y + 801) > 0.5 ? '#000' : '#6a3a28'; g.fillRect(0, y, w, 1); } g.globalAlpha = 1; });
@@ -526,13 +529,14 @@ export async function buildHall(ctx) {
       ENM.forEach((e, i) => {
         const C3 = ENM.length > 8, ST = 0.235;   /* 2026-12-01 九席：三列×三段にそろえる */
         const col = C3 ? i % 3 : i % 2, row = Math.floor(i / (C3 ? 3 : 2)), cx = C3 ? (col - 1) * 0.245 : (col ? 1 : -1) * 0.185, cy = 1.36 - row * ST;
-        const lt = canvasTex(512, 192, (g, w, h) => { g.scale(2, 2); w = 256; h = 96;   /* 2026-11-27 筆の字（欅など）がつぶれた → 倍の解像度 */ washi(g, w, h, 900 + i, '#efe6cf'); g.strokeStyle = '#3a2416'; g.lineWidth = 4; g.strokeRect(2, 2, w - 4, h - 4);
-          g.fillStyle = '#6a140c'; g.font = '600 36px "Klee One", serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(e.no.replace(/ /g, ''), 10, 20);
-          g.fillStyle = '#100c0a'; g.textAlign = 'center'; let fs = 50; g.font = `400 ${fs}px ${YF}, PottaOne, serif`; while (g.measureText(e.t).width > w - 36 && fs > 24) { fs -= 2; g.font = `400 ${fs}px ${YF}, PottaOne, serif`; } g.strokeStyle = '#100c0a'; g.lineWidth = 1.6; g.lineJoin = 'round'; g.strokeText(e.t, w / 2 + 8, h * 0.62); g.fillText(e.t, w / 2 + 8, h * 0.62);   /* 2026-11-27 細い筆の字がかすれた → 縁を足して太く */ });
-        const lab = new THREE.Mesh(new THREE.PlaneGeometry(C3 ? 0.235 : 0.34, C3 ? 0.088 : 0.1), new THREE.MeshStandardMaterial({ map: lt, roughness: 0.85, emissive: 0xffe2b0, emissiveMap: lt, emissiveIntensity: 0.12 }));
-        lab.position.set(cx, cy, KD / 2 + 0.006); kb.add(lab);
+        const lt = canvasTex(512, C3 ? 250 : 192, (g, w, h) => { g.scale(2, 2); w = 256; h = C3 ? 125 : 96;   /* 2026-12-09 券売機の印字：白地・ゴシック・番号の黒帯 */
+          g.fillStyle = '#f4f2ea'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2a2a2a'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, w - 3, h - 3);
+          const nf = C3 ? 46 : 32; g.fillStyle = '#17181a'; g.fillRect(0, 0, w, nf + 8); g.fillStyle = '#f4f2ea'; g.font = `700 ${nf}px ${GO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e.no.replace(/ /g, ''), w / 2, (nf + 8) / 2 + 1);
+          g.fillStyle = '#101010'; let fs = C3 ? 46 : 38; const ty = nf + 8 + (h - nf - 8) / 2; g.font = `900 ${fs}px ${GO}`; while (g.measureText(e.t).width > w - 20 && fs > 22) { fs -= 2; g.font = `900 ${fs}px ${GO}`; } g.fillText(e.t, w / 2, ty); });
+        const lab = new THREE.Mesh(new THREE.PlaneGeometry(C3 ? 0.235 : 0.34, C3 ? 0.108 : 0.1), new THREE.MeshStandardMaterial({ map: lt, roughness: 0.85, emissive: 0xffe2b0, emissiveMap: lt, emissiveIntensity: 0.12 }));
+        lab.position.set(cx, cy + (C3 ? 0.003 : 0), KD / 2 + 0.006); kb.add(lab);
         const ring = new THREE.Mesh(ringGeo, brass); ring.position.set(cx, cy - 0.11, KD / 2 + 0.006); kb.add(ring);
-        const capM = new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.35, emissive: 0xff9a40, emissiveIntensity: 0.0 });
+        const capM = new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.35, emissive: 0xff9a40, emissiveIntensity: 0.18 });
         const cap = new THREE.Mesh(capGeo, capM); cap.rotation.x = Math.PI / 2; cap.position.set(cx, cy - 0.11, KD / 2 + 0.02); kb.add(cap);
         // 押しやすさ：札と釦をまとめた見えない当たり（一段 0.235 の高さ＝スマホの画で 44px 以上になるよう木戸の目を寄せる）
         const hit = new THREE.Mesh(new THREE.BoxGeometry(C3 ? 0.24 : 0.36, 0.23, 0.12), new THREE.MeshBasicMaterial({ visible: false }));
