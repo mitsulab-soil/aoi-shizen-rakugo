@@ -66,6 +66,10 @@ try { await renderer.compileAsync(scene, camera); } catch (e) {}   // 2026-11-03
   if (fullRender) return;
   CAM.update(now / 1000, null);
   HL.particles.material.uniforms.uT.value = now / 1000;
+  HL.kenbaiki?.update(now / 1000);
+  // 木戸では影を落とす建物と照明が固定。入場後は通常の更新に戻す。
+  renderer.shadowMap.autoUpdate = CAM.phaseName() !== 'kido';
+  if (!window.__hallReady) renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
   requestAnimationFrame(early);
 })(performance.now());
@@ -1971,6 +1975,7 @@ function renderLive(t, now, dt) {
   world(t, now);
   QX.set(now, qLevel(t)); UI.qualia(QDEF.label, qLevel(t));
   grade.uniforms.uFrame.value = Math.floor(now * 30) % 997;
+  renderer.shadowMap.autoUpdate = true;
   composer.render();
 }
 // 時計：声の再生位置。currentTime の刻みが粗い端末でも動きが滑らかになるよう、前の値から実時間で進めて、ずれたら合わせる
@@ -2046,7 +2051,10 @@ function createCamera() {
     update(now, att) {
       const dt = Math.max(0, Math.min(0.1, now - (st.lastNow || now))); st.lastNow = now;
       let look, h = 1.3, tau = 0.9, wfT = 0.8;
-      if (st.phase === 'kido') { if (HL.kenbaiki) HL.kenbaiki.group.visible = true; if (camera.aspect < 0.8) HL.kidoCam.pos.set(1.3, Y + 1.42, FZ + 2.55); st.pos.copy(HL.kidoCam.pos).add(_cv.set(reducedMotion.matches ? 0 : Math.sin(now * 0.21) * 0.05, reducedMotion.matches ? 0 : Math.sin(now * 0.33) * 0.02, 0)); look = camera.aspect < 0.8 ? _kidoLook.set(1.5, Y + 1.02, FZ + 0.62) : _kidoLook.set(0.75, Y + 1.35, FZ + 0.4); h = camera.aspect < 0.8 ? 1.12 : 1.25; }   // 2026-11-27 券売機の釦が押せる大きさに（スマホは箱を画いっぱいに）   // 2026-11-19：まねきの 8 枚が縦長の画面でも全部入る（札を押して選ぶ）
+      if (st.phase === 'kido') { if (HL.kenbaiki) HL.kenbaiki.group.visible = true; // 券売機は最初から画角を確定する。元の横向き位置は変更しない。
+        if (camera.aspect < 0.8) st.pos.set(1.3, Y + 1.42, FZ + 2.55);
+        else st.pos.copy(HL.kidoCam.pos);
+        look = camera.aspect < 0.8 ? _kidoLook.set(1.5, Y + 1.02, FZ + 0.62) : _kidoLook.set(0.75, Y + 1.35, FZ + 0.4); h = camera.aspect < 0.8 ? 1.12 : 1.25; }   // 2026-11-27 券売機の釦が押せる大きさに（スマホは箱を画いっぱいに）   // 2026-11-19：まねきの 8 枚が縦長の画面でも全部入る（札を押して選ぶ）
       else if (st.phase === 'walk') {
         const u = reducedMotion.matches ? 1 : Math.min(1, Math.max(0, (now - st.t0) / WALK_SECONDS) || 0), e = u * u * (3 - 2 * u);
         st.pos.copy(walk.getPointAt(e)); st.pos.y += (reducedMotion.matches ? 0 : 0.012) * Math.sin(u * WALK_SECONDS * 2 * Math.PI * 0.9) * Math.sin(Math.PI * u);
@@ -2071,7 +2079,7 @@ function createCamera() {
       }
       // しばらく触らなければ、見回しと寄りを元へ戻す
       if (now - st.input > 7) { const k = 1 - Math.exp(-dt / 1.6); st.yaw *= 1 - k; st.pitch *= 1 - k; st.zoom += (1 - st.zoom) * k; }
-      const k = reducedMotion.matches ? 1 : 1 - Math.exp(-dt / tau);
+      const k = (st.phase === 'kido' || reducedMotion.matches) ? 1 : 1 - Math.exp(-dt / tau);
       curLook.lerp(look, st.phase === 'walk' ? 1 : k); curH += (h - curH) * k; curWF += (wfT - curWF) * k;
       const dir = curLook.clone().sub(st.pos); const dist = dir.length(); dir.normalize();
       dir.applyAxisAngle(V3(0, 1, 0), st.yaw);
