@@ -22,7 +22,7 @@
   "@pixiv/three-vrm": "./vendor/three-vrm/three-vrm.module.min.js"
 } }
 </script>
-<style>/* 写実の場：色の調子は仕上げの式（yose.js の grade）に入れたので、画の上のフィルターは外す */html.photo #stage canvas{filter:none}html.photo #stage::before{display:none}html.photo #stage::after{background:radial-gradient(ellipse 82% 78% at 50% 50%,rgba(0,0,0,0) 48%,rgba(3,3,2,.40) 100%);opacity:1}html.photo #hint:not(:empty),html.photo .qchip,html.photo .wait{background:none;text-shadow:0 0 2px rgba(6,4,2,.95),0 1px 3px rgba(6,4,2,.95),0 0 10px rgba(6,4,2,.9),0 0 24px rgba(6,4,2,.75)}html.photo .wait{border:0}html.photo .bar.mu-top{background:none}html.photo .bar.mu-top::before{content:"";position:fixed;left:0;right:0;top:0;height:104px;background:linear-gradient(180deg,rgba(6,4,2,.66),rgba(6,4,2,.40) 55%,rgba(6,4,2,0));pointer-events:none;z-index:-1}@media (max-aspect-ratio:4/5){html.photo .bar.mu-top::before{height:152px;background:linear-gradient(180deg,rgba(6,4,2,.88),rgba(6,4,2,.78) 50%,rgba(6,4,2,0))}}</style><script>/* 写実の場の最初の一枚は、ほかの読み込みを待たずに取りはじめる */(()=>{const q=new URLSearchParams(location.search);if(q.get('photo')==='0')return;document.documentElement.classList.add('photo');const k=(q.get('e')?'aisle':'kido')+(innerWidth/innerHeight<.8?'_sp_':'_pc_'),m=window.__phFirst={};for(const g of 'hsc'){const f=k+g+'.avif';m[f]=fetch('yose/photo/'+f+'?v=20261223a').then(r=>{if(!r.ok)throw 0;return r.blob()});m[k+g+'#']=m[f].then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'}));m[f].catch(()=>{});m[k+g+'#'].catch(()=>{})}})()</script><link rel="modulepreload" href="yose/photo.js?v=20261223a"><link rel="modulepreload" href="yose/photo_hikari.js?v=20261223a"><link rel="preload" href="yose/photo/nodes.json?v=20261223a" as="fetch" crossorigin><link rel="preload" href="yose/photo/kata.bin?v=20261223a" as="fetch" crossorigin><link rel="preload" href="yose/fonts/yuji-boku.woff2?v=20261223a" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="vendor/three/build/three.module.js"><link rel="modulepreload" href="vendor/three/build/three.core.js"><link rel="modulepreload" href="yose.js?v=20261223a"><link rel="modulepreload" href="hall.js?v=20261223a"><link rel="modulepreload" href="enmoku.js?v=20261223a"><link rel="modulepreload" href="vendor/three/examples/jsm/environments/RoomEnvironment.js">
+<style>/* 写実の場：色の調子は仕上げの式（yose.js の grade）に入れたので、画の上のフィルターは外す */html.photo #stage canvas{filter:none}html.photo #stage::before{display:none}html.photo #stage::after{background:radial-gradient(ellipse 82% 78% at 50% 50%,rgba(0,0,0,0) 48%,rgba(3,3,2,.40) 100%);opacity:1}html.photo #hint:not(:empty),html.photo .qchip,html.photo .wait{background:none;text-shadow:0 0 2px rgba(6,4,2,.95),0 1px 3px rgba(6,4,2,.95),0 0 10px rgba(6,4,2,.9),0 0 24px rgba(6,4,2,.75)}html.photo .qchip{z-index:6;max-width:min(46vw,540px);color:#fff9ec;font-weight:500;text-shadow:0 0 1px #000,0 1px 2px #000,0 0 5px rgba(5,3,1,.98),0 0 11px rgba(5,3,1,.95),0 0 22px rgba(5,3,1,.85)}html.photo .qchip small{color:#c6eefa}@media (max-width:600px){html.photo .qchip{max-width:calc(100vw - 24px);padding:7px 10px}}html.photo .wait{border:0}html.photo .bar.mu-top{background:none}html.photo .bar.mu-top::before{content:"";position:fixed;left:0;right:0;top:0;height:104px;background:linear-gradient(180deg,rgba(6,4,2,.66),rgba(6,4,2,.40) 55%,rgba(6,4,2,0));pointer-events:none;z-index:-1}@media (max-aspect-ratio:4/5){html.photo .bar.mu-top::before{height:152px;background:linear-gradient(180deg,rgba(6,4,2,.88),rgba(6,4,2,.78) 50%,rgba(6,4,2,0))}}</style><script>/* 写実の場の最初の一枚は、ほかの読み込みを待たずに取りはじめる */(()=>{const q=new URLSearchParams(location.search);if(q.get('photo')==='0')return;document.documentElement.classList.add('photo');const k=(q.get('e')?'aisle':'kido')+(innerWidth/innerHeight<.8?'_sp_':'_pc_'),m=window.__phFirst={};for(const g of 'hsc'){const f=k+g+'.avif';m[f]=fetch('yose/photo/'+f+'?v=20261223a').then(r=>{if(!r.ok)throw 0;return r.blob()});m[k+g+'#']=m[f].then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'}));m[f].catch(()=>{});m[k+g+'#'].catch(()=>{})}})()</script><link rel="modulepreload" href="yose/photo.js?v=20261223a"><link rel="modulepreload" href="yose/photo_hikari.js?v=20261223a"><link rel="preload" href="yose/photo/nodes.json?v=20261223a" as="fetch" crossorigin><link rel="preload" href="yose/photo/kata.bin?v=20261223a" as="fetch" crossorigin><link rel="preload" href="yose/fonts/yuji-boku.woff2?v=20261223b" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="vendor/three/build/three.module.js"><link rel="modulepreload" href="vendor/three/build/three.core.js"><link rel="modulepreload" href="yose.js?v=20261223b"><link rel="modulepreload" href="hall.js?v=20261223b"><link rel="modulepreload" href="enmoku.js?v=20261223b"><link rel="modulepreload" href="vendor/three/examples/jsm/environments/RoomEnvironment.js">
 <style>
   /* 2026-11-24 起動を 2 秒以内に：木戸の札で使う字（約 180 字・43 KB）だけを先に読み、残りの字は使うときに読む */
   @font-face{font-family:"PottaOneRest";src:url("yose/fonts/potta_b.woff2?v=20261223a") format("woff2");font-display:block}
@@ -159,7 +159,7 @@
   #hint{position:fixed;left:0;right:0;bottom:calc(22px + var(--sb,0px));z-index:4;text-align:center;pointer-events:none;padding:0 var(--g,16px);color:#fff6e4;font-family:var(--ml-serif,serif);font-size:clamp(.95rem,2.6vw,1.15rem);letter-spacing:.12em;line-height:1.7;text-shadow:0 1px 3px #000,0 0 14px #000,0 0 28px rgba(0,0,0,.8);transition:opacity .4s}
   #hint small{display:block;font-size:.78em;letter-spacing:.08em;color:#e9dcc2}
   #hint:empty{opacity:0}
-  #hint .inv{display:block;max-width:34em;margin:0 auto .7em;font-size:.9em;letter-spacing:.06em;line-height:1.85}
+  #hint .inv{display:block;text-wrap:balance;max-width:38em;margin:0 auto .7em;font-size:.9em;letter-spacing:.06em;line-height:1.85}
   #hint .inv b{display:block;font-size:.78em;font-weight:600;letter-spacing:.32em;color:#f0cf8e;margin-bottom:.3em}
   body.quiet #hint{bottom:calc(84px + var(--sb,0px))}
   @media (min-width:900px){body.aisle #hint{bottom:calc(8px + var(--sb,0px))}}
@@ -341,7 +341,7 @@ button#go,button#menu,button#bkX,a[href^="https://mitsulab.jp/x/58/"][target="_t
 <div class="fail" id="fail" hidden><p>この端末では 3D の寄席をひらけませんでした。<br><a href="douga.html">映像で観る</a>（同じ 9 席の動画）をどうぞ。</p></div>
 
 <script type="module">
-import { ENM, QL } from './enmoku.js?v=20261223a';
+import { ENM, QL } from './enmoku.js?v=20261223b';
 const $ = s => document.querySelector(s);
 const hint = (a, b) => { $('#hint').innerHTML = a ? a + (b ? `<small>${b}</small>` : '') : ''; };
 const q = new URLSearchParams(location.search);
@@ -471,7 +471,7 @@ window.__UI = {
   aoiReady(TL) { aoiReady = true; TLc = TL; maybeStart(); },
   onStart(f) { startFns.push(f); },
   qualiaOn: () => qualiaOn,
-  qualia(label, L) { const el = $('#qchip'); if (el._l !== label) { el._l = label; el.innerHTML = label + '<small>典拠を読む ›</small>'; } const o = L > 0.42 ? 1 : 0; if (el._o !== o) { el.style.opacity = o; el._o = o; el.classList.toggle('on', !!o); } },
+  qualia(label, L) { const el = $('#qchip'); const k = (innerWidth < 600 ? 's' : 'l') + label; if (el._l !== k) { el._l = k; el.innerHTML = (k[0] === 's' ? label.replace(/（[^）]*）$/, '（模式）') : label) + '<small>典拠を読む ›</small>'; } const o = L > 0.42 ? 1 : 0; if (el._o !== o) { el.style.opacity = o; el._o = o; el.classList.toggle('on', !!o); } },
   tick(t, TL) {
     if (!playing) return;
     $('#prog').style.width = (100 * Math.min(1, t / TL.duration)).toFixed(2) + '%';
@@ -485,11 +485,13 @@ function endPanel() {
   $('#endT').textContent = `${w.t}　おしまい`; $('#endInvite').textContent = w.invite;
   $('#bNext').textContent = `次の一席　${nx.t}`; $('#bNext').onclick = () => location.href = `?e=${nx.slug}`;
   document.body.classList.remove('quiet'); sheet('#sEnd', true); window.__ended = true; window.__CAM.setMode('seki');   // 引いて、めくりが見えるように
+  if (document.documentElement.classList.contains('photo')) setTimeout(function(){ if (!window.__ended) return; window.__HL.mekuri.flipTo(nx.t, '次の一席'); setTimeout(function(){ if (window.__ended) window.__kage?.(true); }, 900); }, 700); else {   // 写実の場：すぐに一枚めくって次の題へ。そのあと、噺の生き物の影が襖をよぎる
   var mk = function(){ if (window.__ended) window.__HL.mekuri.set(nx.t, '次の一席'); };   // 2026-11-29：めくりを次へ替える前に、噺の生き物が紙から抜け出す（抜けきってから替える）
-  setTimeout(function(){ if (!(window.__nukeru && window.__nukeru(w.slug, mk))) mk(); }, 900); if (window.__HL.mekuriHit) window.__HL.mekuriHit.userData.next = nx.slug;
-  hint(`<span class="inv"><b>きょうのさそい</b>${w.invite}</span>`, `めくりを押すと、次の一席「${nx.t}」`);   // 2026-11-20：終わりは、まず外の景色へのさそいを読ませる
+  setTimeout(function(){ if (!(window.__nukeru && window.__nukeru(w.slug, mk))) mk(); }, 900); }
+  if (window.__HL.mekuriHit) window.__HL.mekuriHit.userData.next = nx.slug;
+  hint(`<span class="inv"><b>きょうのさそい</b>${w.ask || w.invite}</span>`, `めくりを押すと、次の一席「${nx.t}」`);   // 2026-11-20：終わりは、まず外の景色へのさそいを読ませる
 }
-$('#bAgain').onclick = () => { sheet('#sEnd', false); hint(''); window.__ended = false; ended = false; clapped = false; playing = false; audio.currentTime = 0; maybeStart(); };
+$('#bAgain').onclick = () => { sheet('#sEnd', false); hint(''); window.__ended = false; window.__kage?.(false); ended = false; clapped = false; playing = false; audio.currentTime = 0; maybeStart(); };
 const openProg = () => { sheet('#sEnd', false); sheet('#sSeat', false); sheet('#sKido', true); $('#sKido h1').textContent = '番組'; $('#sKido p').textContent = 'めくりをえらぶと、その一席へ替わります。'; };
 $('#bProg').onclick = () => { location.href = location.pathname + (document.documentElement.classList.contains('embed') ? '?embed=1' : ''); };   // 木戸へもどり、まねきで選び直す
 $('#bProg2').onclick = openProg;
@@ -510,7 +512,7 @@ $('#bSeat').onclick = () => { const order = ['mae', 'naka', 'sajiki'], n = order
 addEventListener('keydown', e => { if (e.code === 'Space' && playing && !e.target.closest('button')) { e.preventDefault(); $('#bPlay').click(); } if (e.key === 'Escape') $('#drawer').classList.remove('on'); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && playing && !audio.paused) $('#bPlay').click(); });
 // 3D の寄席を読む（three.js が読めなければ映像へ）
-import('./yose.js?v=20261223a').catch(err => { console.error(err); window.__errs = (window.__errs || []).concat(String(err)); $('#fail').hidden = false; window.MLLoader?.done(); });
+import('./yose.js?v=20261223b').catch(err => { console.error(err); window.__errs = (window.__errs || []).concat(String(err)); $('#fail').hidden = false; window.MLLoader?.done(); });
 </script>
 <div id="nukeru" aria-hidden="true"></div>
 <script>

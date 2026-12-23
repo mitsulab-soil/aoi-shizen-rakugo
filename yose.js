@@ -1,9 +1,9 @@
 
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildHall, buildQualia } from './hall.js?v=20261223a';
+import { buildHall, buildQualia, buildKage } from './hall.js?v=20261223b';
 import { createPhoto } from './yose/photo.js?v=20261223a';
-import { ENM, QL } from './enmoku.js?v=20261223a';
+import { ENM, QL } from './enmoku.js?v=20261223b';
 
 // ============================================================================================
 // （ここから下は動画の高座 stage.html から写した碧の時間の関数。会場の部分は hall.js へ移した）
@@ -56,7 +56,8 @@ let tenugui = null;
 await document.fonts.load('400 40px PottaOne', '寄席其の一蜂目').catch(() => {});
 const HL = await buildHall({ THREE, scene, renderer, KOZA_Y, rnd, ENM, BASE, lite: LITE, photo: PHOTO, RoomEnvironment: { RoomEnvironment } });
 const { particles, audience, lanternMats, flickerLights } = HL;
-HL.mekuri.set('');   // 2026-11-23 本人：碧の名の紙は外す（はじめは白い紙、噺が始まるとめくって演目名）
+HL.mekuri.set('胡蝶亭');   // 2026-11-23 本人：碧の名の紙は外す → はじめは寄席の名の紙、噺が始まるとめくって演目名（白い紙は、書き忘れに見えた）
+HL.fontLate?.then(() => { if (!window.__yStarted) HL.mekuri.set('胡蝶亭'); }).catch(() => {});
 // 見台・膝隠しは上方の道具。既定は江戸の高座（置かない）。?kendai=1／この寄席の欄の切りかえで上方の高座
 HL.setKamigata = on => HL.kendai.forEach(o => o.visible = on);
 HL.setKamigata(q.get('kendai') === '1');
@@ -1939,6 +1940,7 @@ function world(t, now) {
 // 噺に重ねる Qualia の層（まくらでは出さない。本題で薄く、その層に触れる台詞のあいだ少し濃く。サゲのあとは消す）
 // ============================================================================================
 const QX = buildQualia({ THREE, scene, rnd, photo: PHOTO }, HL, ENMO.slug);
+const KG = PHOTO ? buildKage({ THREE, scene }, HL, ENMO.slug) : null; window.__kage = on => on ? KG?.start() : KG?.stop();   // 終わりの影絵
 const QDEF = QL[ENMO.slug];
 const HONDAI0 = TL.haori ? TL.haori[1] : (L.find(l => l.sec === 'hondai') || L[0]).start;
 const QLINES = L.filter(l => l.sec !== 'makura' && QDEF.re.test(l.text));
@@ -1992,7 +1994,7 @@ function renderLive(t, now, dt) {
   const close = Math.max(0, Math.min(1, (0.75 - c.h) / 0.4));
   if (KEYL) KEYL.intensity *= 1 - 0.2 * close; bloom.strength = BLOOM0 * (1 - 0.2 * close);
   if (POST) { bokeh.uniforms.focus.value = focusDist(c.dist);   /* 2026-11-24 頭の近くがぼけた → ピントは碧の顔（頭の骨）までの距離に合わせる */ bokeh.uniforms.aperture.value = 0.0016 * (1 + 2.2 * close) * (CAM.phaseName() === 'aisle' ? 0.2 : CAM.phaseName() === 'kido' ? 0 : 1);   /* 2026-11-24 席を選ぶ札がぼけて字が読めなかった */ bokeh.uniforms.maxblur.value = 0.009; }
-  world(t, now);
+  world(t, now); KG?.update(now);
   QX.group.userData.put(CAM.seatName(), innerWidth < innerHeight * 0.8); QX.set(now, qLevel(t)); if (PHO) PHO.sou(ENMO.slug, qLevel(t)); UI.qualia(QDEF.label, qLevel(t));
   grade.uniforms.uFrame.value = Math.floor(now * 30) % 997;
   renderer.shadowMap.autoUpdate = true;
@@ -2016,7 +2018,7 @@ fullRender = (ms) => {
   const t = clock(now);
   window.__t = t;
   lights(t, now);
-  if (started) HL.mekuri.flip((now - startAt) / 1.1);
+  if (started) HL.mekuri.flip((now - (HL.mekuri.at || startAt)) / 1.1);
   renderLive(t, now, dt);
   UI.tick(t, TL);
   frames++;

@@ -42,7 +42,7 @@ export async function buildHall(ctx) {
   // 2026-11-21 本人「演目の紙もかっこよく」：めくり・まねきの字＝Yuji Boku（OFL・太い筆の字。既存の寄席文字の意匠は写さず、
   // 太らせて詰めた縦組みと墨のにじみで寄席の札らしく）。紙は楮の繊維とむらを描いた和紙
   const YF = 'YujiBoku';
-  try { const ff = new FontFace(YF, `url(${BASE}fonts/yuji-boku.woff2?v=20261223a)`); document.fonts.add(await Promise.race([ff.load(), new Promise((_, rj) => setTimeout(rj, 450))])); }   /* 2026-11-24 起動を待たせない（index.html で先に読み始める・遅ければ PottaOne） */ catch (e) { /* 読めなければ PottaOne */ }
+  let fl = null; try { const ff = new FontFace(YF, `url(${BASE}fonts/yuji-boku.woff2?v=20261223b)`); fl = ff.load(); document.fonts.add(await Promise.race([fl, new Promise((_, rj) => setTimeout(rj, 450))])); }   /* 2026-11-24 起動を待たせない（index.html で先に読み始める・遅ければ PottaOne） */ catch (e) { /* 読めなければ PottaOne。遅れて届いたら、紙を書き直す（yose.js） */ out.fontLate = fl && fl.then(f => { document.fonts.add(f); }); }
   const washi = (g, w, h, s0, base = '#f0e7d2') => {
     g.fillStyle = base; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 36; i++) { const x = rnd(s0 + i) * w, y = rnd(s0 + i + 50) * h, r = (0.12 + rnd(s0 + i + 99) * 0.3) * w, a = 0.03 + 0.05 * rnd(s0 + i + 7);
@@ -239,7 +239,7 @@ export async function buildHall(ctx) {
       flipTo(main, small) {
         const snap = document.createElement('canvas'); snap.width = W_; snap.height = H_; snap.getContext('2d').drawImage(cv, 0, 0);
         oldMat.map && oldMat.map.dispose(); oldMat.map = new THREE.CanvasTexture(snap); oldMat.map.colorSpace = THREE.SRGBColorSpace; oldMat.needsUpdate = true;
-        draw(main, small); flipG.visible = true; flipG.rotation.x = 0;
+        draw(main, small); flipG.visible = true; flipG.rotation.x = 0; this.at = performance.now() / 1000;
       },
       flip(u) { if (!flipG.visible) return; const e = u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u); flipG.rotation.x = -e * Math.PI * 0.92; if (u >= 1) flipG.visible = false; },
       group: grp,
@@ -550,10 +550,15 @@ export async function buildHall(ctx) {
       }
       out.kbLabels = [];   // 写実の場：箱・看板・札は画のほうにある。釦・切符・押す当たりだけを残す（演目が画と違うときは札を 3D で出す）
       if (PH) { const keep = new Set([ticket, ...out.boardHits, ...Object.values(out.kbButtons).map(b => b.cap)]); for (const o of [...kb.children]) if (!keep.has(o)) { if (o.geometry.type === 'PlaneGeometry' && o !== sign && o !== panel) out.kbLabels.push(o); kb.remove(o); } }
+      // はじめの一手の目じるし：其の一の釦の奥の電球が、息をするように灯る（4 秒で一回。動きを減らす設定では灯したまま）
+      const F1 = out.kbButtons[ENM[0].slug], still = matchMedia('(prefers-reduced-motion: reduce)').matches; let F0 = null;
+      const F2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(64, 64, (c, w, h) => { const r = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); for (let i = 0; i <= 8; i++) { const u = i / 8, v = Math.exp(-u * u * 5) * (1 - u * u); r.addColorStop(u, `rgb(${Math.round(255 * v)},${Math.round(168 * v)},${Math.round(74 * v)})`); } c.fillStyle = r; c.fillRect(0, 0, w, h); }), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0 }));
+      F2.scale.setScalar(0.27); F2.position.set(F1.cap.position.x, F1.cap.position.y, KD / 2 + 0.075); kb.add(F2);
       out.kenbaiki = {
         group: kb,
         press(slug, now) { const b = out.kbButtons[slug]; if (!b) return; b.t = now; drawTicket(b); ticket.visible = true; ticket.userData.t0 = now; },
         update(now) {
+          { const m = F1.cap.material, k = still ? 0.6 : Math.pow(0.5 - 0.5 * Math.cos(now * Math.PI / 2), 1.4); F0 ||= m.emissive.clone(); m.emissive.setRGB(F0.r * (1 + 1.55 * k), F0.g * (1 + 0.85 * k), F0.b * (1 + 0.25 * k)); F2.material.opacity = 0.62 * k; }
           for (const b of Object.values(out.kbButtons)) { if (b.t < 0) continue; const u = (now - b.t) / 0.35; b.cap.position.z = b.z0 - 0.022 * Math.max(0, Math.sin(Math.min(1, u) * Math.PI)); if (u > 1) b.t = -1; }
           if (ticket.visible) { const u = Math.min(1, Math.max(0, (now - ticket.userData.t0 - 0.25) / 1.1)), e = u * u * (3 - 2 * u);
             ticket.position.set(-0.08 + 0.08 * e, 0.34 + 1.2 * e, KD / 2 + 0.02 + 0.3 * e);   /* 2026-11-27 切符は上の『きっぷ』の看板の前へ浮かぶ（札にも字幕にも重ならない） */   /* 2026-11-27 375px で切符が札に重なった → 口の高さのまま手前へ */ ticket.scale.setScalar(1 + (innerWidth / innerHeight < 0.8 ? 0.9 : 1.5) * e);   /* 2026-11-28 スマホで切符が出たこまに券売機の右端が切れた */   /* 看板を覆い切る大きさ */ ticket.rotation.set(-1.2 * (1 - e) + 0.12, 0.25 * e, 0.04 * Math.sin(now * 3) * e); }
@@ -737,4 +742,37 @@ export function buildQualia(ctx, H, slug) {
     group: grp,
     set(t, L) { uni.uT.value = t; uni.uL.value = L * KQ; grp.visible = L > 0.003; update(t, L); },
   };
+}
+// 終わりに、噺の生き物の影が、灯りに照らされた金襖をよぎる（影絵。線の絵はやめた）。影なので襖の上だけに出て、碧やめくりの後ろへまわる
+export function buildKage({ THREE, scene }, H, slug) {
+  const E = (g, x, y, a, b, r = 0) => { g.beginPath(); g.ellipse(x, y, a, b, r, 0, 7); g.fill(); }, S = (g, d, w) => { g.lineWidth = w; g.stroke(new Path2D(d)); }, F = (g, d) => g.fill(new Path2D(d));
+  // [胴, 羽] の二枚。羽は光を少し通すので薄い
+  const D = {
+    hachi: { s: .62, wing: .50, body: g => { E(g, 50, 40, 6, 6); E(g, 50, 52, 7.4, 8.2); E(g, 50, 71, 8, 13.5); S(g, 'M47 35q-3-6-8-8M53 35q3-6 8-8M44 55l-9 6l-3 9M56 55l9 6l3 9M44 58l-7 12l0 9M56 58l7 12l0 9M45 49l-10-2l-6-6M55 49l10-2l6-6', 2.3); }, wings: g => { F(g, 'M44 48C32 34 14 32 9 40C8 50 30 56 44 52Z'); F(g, 'M56 48C68 34 86 32 91 40C92 50 70 56 56 52Z'); F(g, 'M44 54C32 54 22 60 21 67C28 71 40 65 45 58Z'); F(g, 'M56 54C68 54 78 60 79 67C72 71 60 65 55 58Z'); } },
+    ga: { s: .68, wing: .84, body: g => { E(g, 50, 54, 4.6, 18); E(g, 50, 34, 4, 4); S(g, 'M48 31q-6-11-15-14M52 31q6-11 15-14', 2.6); }, wings: g => { F(g, 'M47 42C34 24 14 22 7 34C8 50 28 58 47 54Z'); F(g, 'M53 42C66 24 86 22 93 34C92 50 72 58 53 54Z'); F(g, 'M47 54C32 54 20 64 20 77C32 82 44 72 48 62Z'); F(g, 'M53 54C68 54 80 64 80 77C68 82 56 72 52 62Z'); } },
+    hae: { s: .46, wing: .46, body: g => { E(g, 50, 55, 7.4, 14); E(g, 50, 37, 6.4, 5); S(g, 'M44 50l-10-4l-4-7M56 50l10-4l4-7M43 56l-11 3l-5 8M57 56l11 3l5 8M45 62l-7 10l-1 8M55 62l7 10l1 8', 2.3); }, wings: g => { F(g, 'M46 48C36 50 18 66 16 80C28 84 42 70 48 56Z'); F(g, 'M54 48C64 50 82 66 84 80C72 84 58 70 52 56Z'); } },
+    kumo: { s: .60, wing: 0, body: g => { E(g, 50, 42, 7.6, 6.8); E(g, 50, 59, 10.6, 12.6); S(g, 'M44 40Q28 26 24 8M43 43Q22 32 10 26M43 46Q22 48 10 66M45 48Q32 60 27 84M56 40Q72 26 76 8M57 43Q78 32 90 26M57 46Q78 48 90 66M55 48Q68 60 73 84', 3); } },
+    keyaki: { s: .38, wing: 0, body: g => { F(g, 'M50 82C30 70 26 48 34 30C38 20 46 14 51 8C56 16 66 24 69 38C73 56 66 72 50 82Z'); S(g, 'M50 80Q49 88 45 94', 2); } },
+  }[slug];
+  if (!D || matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  const N = 256, U = { uK: { value: 0 } }, grp = new THREE.Group(), body = new THREE.Group(); grp.visible = false; scene.add(grp); grp.add(body);
+  const sheet = (draw, k, w = 1, h = 1) => {   // 影は、白黒の画（赤＝影の濃さ）。ふちは、画の外で描いた影のにじみを使ってやわらかく（どのブラウザでも同じ）
+    const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, N, N); g.shadowColor = '#fff'; g.shadowBlur = 5.5; g.shadowOffsetX = N * 4; g.translate(-N * 4, 0); g.scale(N / 128, N / 128); g.translate(14, 14); g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round'; draw(g);
+    const t = new THREE.CanvasTexture(c), m = new THREE.ShaderMaterial({ uniforms: { uK: U.uK, uT: { value: t }, uW: { value: k } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+      vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform sampler2D uT; uniform float uK, uW; varying vec2 vU; void main(){ gl_FragColor = vec4(mix(vec3(1.), vec3(.17, .11, .085), texture2D(uT, vU).r * uK * uW), 1.); }' });
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(D.s * 1.28 * w, D.s * 1.28 * h), m); o.renderOrder = 4; return o; };
+  const B = sheet(D.body, 1); body.add(B); const G = D.wings ? sheet(D.wings, D.wing) : null; if (G) body.add(G);
+  const Z = H.fusumaZ + .034, TOP = H.fusumaH; let line = null; if (slug === 'kumo') { line = sheet(g => { g.fillRect(48.6, -20, 2.8, 140); }, .8, .5, 1); grp.add(line); }
+  let t0 = -1; const ss = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  const P = {   // 秒 → [横, 縦, 向き, 羽のひらき]
+    hachi: t => [1.05 - .44 * t, 1.40 + .13 * Math.sin(t * 1.9 + .6) + .035 * Math.sin(t * 5.1), 1.35 + .30 * Math.cos(t * 1.9 + .6), 1],
+    hae: t => [.95 - .50 * t, 1.42 + .10 * Math.sin(t * 2.7) + .05 * Math.sin(t * 7.3), 1.45 + .35 * Math.cos(t * 2.7), 1],
+    ga: t => [.75 - .34 * t + .10 * Math.sin(t * 2.3), 1.34 + .19 * Math.sin(t * 1.5) + .08 * Math.sin(t * 4.1), .75 + .45 * Math.sin(t * 1.5 + 1.2), .42 + .58 * Math.abs(Math.cos(t * 11))],
+    kumo: t => [-.98 + .012 * Math.sin(t * 1.3), TOP - .12 - .52 * ss(0, 3.2, t) + .30 * ss(4.6, 7, t), Math.PI + .06 * Math.sin(t * 1.3), 1],
+    keyaki: t => [-.92 + .24 * Math.sin(t * 1.55), TOP - .08 - .205 * t, 2.6 + .75 * Math.sin(t * 1.55 + .7), 1],
+  }[slug], LEN = { hachi: 6.4, hae: 5.4, ga: 7, kumo: 7, keyaki: 6.6 }[slug];
+  return { group: grp, start() { t0 = performance.now() / 1000; }, stop() { t0 = -1; grp.visible = false; },
+    update(now) { if (t0 < 0) return; const t = now - t0; if (t > LEN) { this.stop(); return; } if (t < 0) return; const [x, y, r, w] = P(t), f = 1 + .05 * Math.sin(now * 7.1) * Math.sin(now * 3.3); grp.visible = true;
+      U.uK.value = .86 * f * ss(0, .9, t) * ss(LEN, LEN - 1.1, t); body.position.set(x, y, Z); body.rotation.z = r; body.scale.setScalar(1 + .012 * Math.sin(now * 5.7)); if (G) G.scale.x = w;
+      if (line) { const h = Math.max(.02, TOP - y - .06); line.position.set(x, y + .06 + h / 2, Z); line.scale.set(.5, h / (D.s * 1.28), 1); } } };
 }
