@@ -1,8 +1,9 @@
 
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildHall, buildQualia } from './hall.js';
-import { ENM, QL } from './enmoku.js';
+import { buildHall, buildQualia } from './hall.js?v=20261223a';
+import { createPhoto } from './yose/photo.js?v=20261223a';
+import { ENM, QL } from './enmoku.js?v=20261223a';
 
 // ============================================================================================
 // （ここから下は動画の高座 stage.html から写した碧の時間の関数。会場の部分は hall.js へ移した）
@@ -48,9 +49,12 @@ const VENUE = 'yose';
 const KOZA_Y = 0.45;            // 高座の高さ（座布団の下の台）
 const ZB_H = 0.11;              // 座布団の厚み
 const reflectors = [];
+const PHOTO = q.get('photo') !== '0';   // 2026-12-23 写実の場（Blender で光を計算した画を投影）。?photo=0 で前の場
+const phP = PHOTO ? createPhoto({ THREE, renderer, scene, portrait: innerWidth / innerHeight < .8 }) : null;   // 建物を組むあいだに画を先に読みはじめる
+if (phP) phP.then(p => p.firstP = p.first(q.get('e') ? 'aisle' : 'kido')).catch(() => {});
 let tenugui = null;
 await document.fonts.load('400 40px PottaOne', '寄席其の一蜂目').catch(() => {});
-const HL = await buildHall({ THREE, scene, renderer, KOZA_Y, rnd, ENM, BASE, lite: LITE, RoomEnvironment: { RoomEnvironment } });
+const HL = await buildHall({ THREE, scene, renderer, KOZA_Y, rnd, ENM, BASE, lite: LITE, photo: PHOTO, RoomEnvironment: { RoomEnvironment } });
 const { particles, audience, lanternMats, flickerLights } = HL;
 HL.mekuri.set('');   // 2026-11-23 本人：碧の名の紙は外す（はじめは白い紙、噺が始まるとめくって演目名）
 // 見台・膝隠しは上方の道具。既定は江戸の高座（置かない）。?kendai=1／この寄席の欄の切りかえで上方の高座
@@ -60,33 +64,30 @@ window.__HL = HL;
 // ---- 木戸から席まで（碧と噺が届くまでは、建物だけを描いて動かす）
 let AUD_SEAT = null;
 const CAM = window.__CAM = createCamera();
-let fullRender = null;
+const toOld = e => { console.warn('写実の画が届かないので、前の場で開きます', e); const u = new URL(location.href); u.searchParams.set('photo', '0'); location.replace(u); return new Promise(() => {}); };
+const PHO = phP ? await phP.catch(toOld) : null; if (PHO) { await PHO.firstP.catch(toOld); await PHO.dress(HL); if (q.get('e')) await PHO.stage(HL); window.__PHO = PHO; if (PHO.J.kb && PHO.J.kb.join() !== ENM.map(e => e.t).join()) for (const o of HL.kbLabels) { o.userData.draw(); HL.kenbaiki.group.add(o); } phLight(performance.now() / 1000, 1, .38); }
+function phLight(now, house, stage) { const f = s => 1 + .13 * flick(now * 1.6, s) + .06 * flick(now * 5.3, s * 1.7); PHO.light(house * (1 + .025 * flick(now, .5)), stage, f(HL.flames[0].s), f(HL.flames[1].s)); }
+let fullRender = null, live = false;
 try { await renderer.compileAsync(scene, camera); } catch (e) {}   // 2026-11-03：影の計算を並列で先に（最初の一枚で止まらない）
 (function early(now) {
-  if (fullRender) return;
+  if (PHO ? live : fullRender) return;
   CAM.update(now / 1000, null);
+  if (PHO) { PHO.update(CAM, camera); phLight(now / 1000, 1, .38); }
   HL.particles.material.uniforms.uT.value = now / 1000;
   HL.kenbaiki?.update(now / 1000);
   // 木戸では影を落とす建物と照明が固定。入場後は通常の更新に戻す。
   renderer.shadowMap.autoUpdate = CAM.phaseName() !== 'kido';
   if (!window.__hallReady) renderer.shadowMap.needsUpdate = true;
-  renderer.render(scene, camera);
+  if (PHO) PHO.hush(() => renderer.render(scene, camera)); else renderer.render(scene, camera);
   requestAnimationFrame(early);
 })(performance.now());
-window.__hallReady = true; UI.hallReady(HL);
+window.__hallReady = true; UI.hallReady(HL); dispatchEvent(new Event('hallready')); if (PHO) (q.get('e') ? Promise.resolve() : PHO.stage(HL)).catch(e => console.warn(e)).then(() => PHO.rest(['kido', 'aisle', 'naka', 'mae', 'sajiki']));
 const vrmBuf = fetch(BASE + 'aoi/aoi_kouza.vrm').then(r => { if (!r.ok) throw new Error('vrm ' + r.status); return r.arrayBuffer(); });
 // 碧と仕上げの部品は、木戸が動きだしてから読む（起動を軽く）
 const [{ GLTFLoader }, { EffectComposer }, { RenderPass }, { BokehPass }, { UnrealBloomPass }, { ShaderPass }, { OutputPass }, { MeshoptDecoder }, { VRMLoaderPlugin, VRMUtils }, RK, HC] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/RenderPass.js'), import('three/addons/postprocessing/BokehPass.js'), import('three/addons/postprocessing/UnrealBloomPass.js'), import('three/addons/postprocessing/ShaderPass.js'), import('three/addons/postprocessing/OutputPass.js'), import('three/addons/libs/meshopt_decoder.module.js'), import('@pixiv/three-vrm'), import('./yose/kit/rakugo.js'), import('./yose/kit/haori_cloth.js')]);
 // 2026-11-22：碧の読み込みは演目を選ぶあいだに先に始める（座ってからの待ちを短く）
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); loader.register(p => new VRMLoaderPlugin(p));
 const gltfP = vrmBuf.then(b => loader.parseAsync(b, BASE + 'aoi/'));
-// 演目が決まるまで待つ（木戸のまねき・番組のめくり・?e=）
-const SLUG = await UI.chosen;
-const ENMO = ENM.find(e => e.slug === SLUG) || ENM[0];
-const EBASE = `${BASE}enmoku/${ENMO.slug}/`;
-const TL = await (await fetch(EBASE + 'timeline.json')).json();
-const EN = false;
-const TL_URL = EBASE + 'timeline.json';
 // 座布団（深い藍紫・角を丸く）
 {
   const shape = new THREE.Shape(); const w = 0.33, d = 0.36, r = 0.09;
@@ -97,7 +98,7 @@ const TL_URL = EBASE + 'timeline.json';
   g.rotateX(-Math.PI / 2);
   const m = new THREE.MeshPhysicalMaterial({ color: 0x2e2440, roughness: 0.9, sheen: 1.0, sheenColor: new THREE.Color(0x6a5a8a), sheenRoughness: 0.6 });
   if (VENUE === 'yose') { m.color.set(0x5a2230); m.sheenColor.set(0x9a5060); }
-  const zb = new THREE.Mesh(g, m); zb.position.set(0, KOZA_Y + ZB_H * 0.22, 0.0); zb.castShadow = true; zb.receiveShadow = true; scene.add(zb);
+  const zb = new THREE.Mesh(g, m); zb.position.set(0, KOZA_Y + ZB_H * 0.22, 0.0); zb.castShadow = true; zb.receiveShadow = true; if (!PHOTO) scene.add(zb);   // 写実の場では座布団も画のほうにある
 }
 // 手ぬぐい（たたんで高座の上・座布団の前の左に置く）
 {
@@ -117,6 +118,7 @@ const NOSPRING = q.get('spring') !== '1';   // 髪のばねは既定で切る（
 const gltf = await gltfP;
 const vrm = gltf.userData.vrm;
 VRMUtils.removeUnnecessaryVertices(gltf.scene); VRMUtils.combineSkeletons(gltf.scene); VRMUtils.rotateVRM0(vrm);
+if (PHO) await PHO.aoi(vrm);   // 写実の場：碧の明るさを、部屋の画と同じ灯りで計算する（顔・形・絵は変えない）
 // 夜の会場なので、衣・髪の自発光（昼の場面に合わせた明るさ）を弱める。トゥーンの塗り分けはそのまま
 // 2026-10-04 夜 本人「碧が少し透明感がありすぎる…もう少し自然な感じに」：自発光をさらに弱め（寄席では 0.12 倍）、縁の光（rim）も 0.35 倍に
 const EMI = Number(q.get('emi') ?? (VENUE === 'mori' ? 0.3 : 0.12)), RIMK = Number(q.get('rimk') ?? (VENUE === 'mori' ? 1 : 0.35));
@@ -191,7 +193,7 @@ if (!SELF_LIT) vrm.scene.traverse(o => { if (!o.isMesh) return;
 async function recolorKimono(K) {
   if (!K || !K.hue) return;
   const done = new Map();
-  const conv = (tex, haori) => {
+  const conv = async (tex, haori) => {
     if (!tex || !tex.image) return tex;
     if (done.has(tex)) return done.get(tex);
     const img = tex.image, w = img.width, h = img.height;
@@ -200,6 +202,7 @@ async function recolorKimono(K) {
     const H = K.hue / 360, SK = K.sat ?? 1, LK = K.light ?? 1, GOLD = K.keepGold !== false;
     const WT = K.white && !haori ? new THREE.Color(K.white) : null;   // 2026-11-22 白い花の柄を灯りに合う生成りへ落とす（明るすぎて膝が塊に見えた）
     for (let i = 0; i < px.length; i += 4) {
+      if (PHO && i % (w * 256) === 0) await PHO.breath();
       let r = px[i] / 255, gg = px[i + 1] / 255, b = px[i + 2] / 255;
       const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), l = (mx + mn) / 2, dd = mx - mn;
       if (dd < 0.06) { if (WT && l > 0.55) { px[i] *= WT.r; px[i + 1] *= WT.g; px[i + 2] *= WT.b; } continue; }   // 白・灰・黒はそのまま（white の指定があれば白だけ生成りへ）
@@ -217,15 +220,15 @@ async function recolorKimono(K) {
     t.repeat.copy(tex.repeat); t.offset.copy(tex.offset); t.anisotropy = maxAniso; t.needsUpdate = true;
     done.set(tex, t); return t;
   };
-  vrm.scene.traverse(o => { if (!o.isMesh) return; for (const mt of [].concat(o.material)) {
+  const AM = []; vrm.scene.traverse(o => { if (o.isMesh) AM.push(o); });
+  for (const o of AM) { for (const mt of [].concat(o.material)) {
     if (!mt || !/Tops_01_CLOTH|Haori|Obi/i.test(mt.name || '')) continue;
-    for (const k of ['map', 'shadeMultiplyTexture', 'emissiveMap']) if (mt[k]) mt[k] = conv(mt[k], /Haori/i.test(mt.name || ''));
+    for (const k of ['map', 'shadeMultiplyTexture', 'emissiveMap']) if (mt[k]) mt[k] = await conv(mt[k], /Haori/i.test(mt.name || ''));
     if (mt.uniforms) for (const k of ['map', 'shadeMultiplyTexture', 'emissiveMap']) if (mt.uniforms[k]) mt.uniforms[k].value = mt[k];
     if (mt.shadeColorFactor && K.shade) mt.shadeColorFactor.set(K.shade);
     mt.needsUpdate = true;
-  } });
+  } }
 }
-await recolorKimono(TL.kimono || (q.get('kimono') ? JSON.parse(q.get('kimono')) : null));
 // 2026-11-24 膝の着物が丸い塊に見えた → 正座の膝の形と布の折れを、着物の陰で描く（形は変えず、陰と明るみだけ）。
 //   ・左右の膝のあいだの谷（裾の合わせ）を暗く・膝頭のまわりは明るく丸く
 //   ・膝から帯へ向かって、布が引かれてできる斜めの折れ（数本・浅く）
@@ -267,7 +270,7 @@ if (KNEE.on) vrm.scene.traverse(o => { if (!o.isMesh) return; for (const mt of [
       // 膝の脇と下へ向く面は陰へ
       float under = 1.0 - clamp(vKN.y * 1.3 + 0.45, 0.0, 1.0);
       float dome = 1.0 - pow(clamp(abs(ax - 1.0), 0.0, 1.4), 2.0);   // 膝のまん中の筋が明るく、谷と外側へ落ちる
-      float sh = 1.0 - 0.32 * valley - 0.14 * fold - 0.26 * under + 0.22 * cap + 0.12 * lit + 0.22 * dome - 0.12;
+      float sh = 1.0 - 0.32 * valley - 0.14 * fold - ${PHOTO ? '0.05' : '0.26'} * under + 0.22 * cap + 0.12 * lit + ${PHOTO ? '0.10 * dome - 0.03' : '0.22 * dome - 0.12'};
       gl_FragColor.rgb *= mix(1.0, sh, lap);
     }
   }
@@ -310,6 +313,16 @@ const headP = () => B('head').getWorldPosition(new THREE.Vector3());
 const head0 = headP();
 // 視線の先＝客席の真ん中（カメラが替わっても、碧はお客を見て話す）
 const AUD = new THREE.Vector3(0, head0.y + 0.05, 3.4);
+
+if (PHO) PHO.pre(vrm.scene).catch(e => console.warn(e));   // 写実の場：陰影の組み立てを、木戸にいるあいだに裏で
+// 演目が決まるまで待つ（木戸のまねき・番組のめくり・?e=）
+const SLUG = await UI.chosen;
+const ENMO = ENM.find(e => e.slug === SLUG) || ENM[0];
+const EBASE = `${BASE}enmoku/${ENMO.slug}/`;
+const TL = await (await fetch(EBASE + 'timeline.json')).json();
+const EN = false;
+const TL_URL = EBASE + 'timeline.json';
+await recolorKimono(TL.kimono || (q.get('kimono') ? JSON.parse(q.get('kimono')) : null));
 
 // ---- 時間の関数（すべて t だけで決まる）
 const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
@@ -969,7 +982,7 @@ function haoriSnap(t) {
     const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.BufferAttribute(pos.slice(), 3));
     if (g.attributes.uv) ng.setAttribute('uv', g.attributes.uv); if (g.index) ng.setIndex(g.index);
     for (const gr of g.groups) ng.addGroup(gr.start, gr.count, gr.materialIndex);
-    ng.computeVertexNormals();
+    ng.computeVertexNormals(); if (g.attributes.aOcc) ng.setAttribute('aOcc', g.attributes.aOcc);
     const mesh = new THREE.Mesh(ng, Array.isArray(m.material) ? m.material.map(solidHaori) : solidHaori(m.material)); mesh.frustumCulled = false; mesh.castShadow = true; mesh.receiveShadow = true;
     mesh.userData.base = pos; grp.add(mesh); all.push(mesh);
   }
@@ -1205,6 +1218,7 @@ function attachFan() {
   basePose(); pose(TL.title_sec + 0.5); vrm.update(1 / 30);
 }
 if (FAN) attachFan();
+if (PHO?.HK) { PHO.HK.prop(fan, { rough: 30, gloss: .03 }); PHO.HK.prop(tenugui, { gloss: 0, sheen: .6, k: .86 }); }
 // 扇子を床に置く形（手の中の扇子の向きのまま床へ寝かせる）と、その形になる手の位置・向き（2026-10-06 夜）
 let FAN_D = new THREE.Quaternion(), FAN_LIE = { p: FAN_T.clone(), q: new THREE.Quaternion() };
 function fanSetup() {
@@ -1264,6 +1278,7 @@ function buildCloth() {
     ng.setAttribute('position', pa); ng.setAttribute('normal', na);
     if (g.attributes.uv) ng.setAttribute('uv', g.attributes.uv); if (g.index) ng.setIndex(g.index);
     for (const gr of g.groups) ng.addGroup(gr.start, gr.count, gr.materialIndex);
+    if (g.attributes.aOcc) ng.setAttribute('aOcc', g.attributes.aOcc);
     const proxy = new THREE.Mesh(ng, m.material); proxy.frustumCulled = false; proxy.castShadow = true; proxy.receiveShadow = true;
     scene.add(proxy); m.layers.set(31);
     // 2026-10-08（袂の陰・再挑戦）：MToon は面の向きにあまり応えず、頂点の色も使えなかったので、袂の上に「陰の膜」を重ねる。
@@ -1863,8 +1878,9 @@ const bokeh = new BokehPass(scene, camera, { focus: 3, aperture: 0.004, maxblur:
   bokeh.render = (...a) => { particles.visible = false; for (const r of reflectors) r.visible = false; window.__inRefl = true;
     try { orig(...a); } finally { particles.visible = true; for (const r of reflectors) r.visible = true; window.__inRefl = false; } };
 }
+const DOF = !PHOTO;   // ぼけは画のほうに入っている
 const POST = q.get('post') ? q.get('post') !== '0' : !LITE;
-if (POST) composer.addPass(bokeh);
+if (POST && DOF) composer.addPass(bokeh);
 const bloom = new UnrealBloomPass(new THREE.Vector2(Math.round(W / 2), Math.round(H / 2)), Number(q.get('bloom') ?? 0.38), 0.55, Number(q.get('bth') ?? 1.6));
 if (POST) composer.addPass(bloom);
 composer.addPass(new OutputPass());
@@ -1877,20 +1893,22 @@ const grade = new ShaderPass({
       vec3 c = texture2D(tDiffuse, vUv).rgb;
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
       // 暗部は深い緑へ、明部は琥珀へ（夜の森と行灯）
-      c = mix(c, c * vec3(0.98, 0.97, 1.02) + vec3(0.010, 0.008, 0.012), 1.0 - smoothstep(0.0, 0.45, l));
-      c *= mix(vec3(1.0), vec3(1.07, 1.0, 0.86), smoothstep(0.35, 0.95, l));
+      c = mix(c, c * vec3(0.98, 0.97, 1.02) + ${PHOTO ? 'vec3(0.008, 0.006, 0.006)' : 'vec3(0.010, 0.008, 0.012)'}, 1.0 - smoothstep(0.0, 0.45, l));
+      c *= mix(vec3(1.0), ${PHOTO ? 'vec3(1.03, 1.0, 0.92)' : 'vec3(1.07, 1.0, 0.86)'}, smoothstep(0.35, 0.95, l));
       // 彩度を少し落とし、ゆるい S 字
-      c = mix(vec3(l), c, 0.90);
+      c = mix(vec3(l), c, ${PHOTO ? '0.90) * vec3(0.975, 1.005, 1.03); c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), 0.26 * smoothstep(0.02, 0.22, c.g - max(c.r, c.b * 0.9))' : '0.90'});
       c = c * c * (3.0 - 2.0 * c) * 0.30 + c * 0.70;
       // 周辺を落とす
       vec2 d = (vUv - 0.5) * vec2(uRes.x / uRes.y, 1.0);
       float v = smoothstep(1.05, 0.35, length(d) * (uRes.x > uRes.y ? 0.95 : 0.9));
-      c *= mix(uRes.x > uRes.y ? 0.55 : 0.72, 1.0, v);
+      c *= mix(${PHOTO ? 'uRes.x > uRes.y ? 0.74 : 0.84' : 'uRes.x > uRes.y ? 0.55 : 0.72'}, 1.0, v);
       // 2026-11-24 5 周目：スマホの縦の画で下半分が暗い → 下側の暗部を少し持ち上げる
       if (uRes.y > uRes.x) c += (1.0 - smoothstep(0.05, 0.55, vUv.y)) * vec3(0.060, 0.048, 0.034) * (1.0 - smoothstep(0.0, 0.4, l));
       // フィルムの粒子（コマごとに決まった乱数）
-      float g = hash(floor(gl_FragCoord.xy) + vec2(mod(uFrame * 61.0, 1009.0), mod(uFrame * 113.0, 997.0))) - 0.5;
-      c += g * uGrain * (1.0 - 0.6 * l);
+${PHOTO ? `      vec2 go = vec2(mod(uFrame * 61.0, 1009.0), mod(uFrame * 113.0, 997.0)), gp = gl_FragCoord.xy / ${Math.max(1, DPR * .8).toFixed(3)};
+      float g = hash(floor(gp) + go) + 0.75 * hash(floor(gp * 0.5 + 0.25) + go.yx) - 0.875;
+      c += g * uGrain * 1.35 * (0.55 + 0.45 * smoothstep(0.0, 0.12, l)) * (1.0 - 0.62 * l);` : `      float g = hash(floor(gl_FragCoord.xy) + vec2(mod(uFrame * 61.0, 1009.0), mod(uFrame * 113.0, 997.0))) - 0.5;
+      c += g * uGrain * (1.0 - 0.6 * l);`}
       gl_FragColor = vec4(c, 1.0);
     }`,
 });
@@ -1920,7 +1938,7 @@ function world(t, now) {
 // ============================================================================================
 // 噺に重ねる Qualia の層（まくらでは出さない。本題で薄く、その層に触れる台詞のあいだ少し濃く。サゲのあとは消す）
 // ============================================================================================
-const QX = buildQualia({ THREE, scene, rnd }, HL, ENMO.slug);
+const QX = buildQualia({ THREE, scene, rnd, photo: PHOTO }, HL, ENMO.slug);
 const QDEF = QL[ENMO.slug];
 const HONDAI0 = TL.haori ? TL.haori[1] : (L.find(l => l.sec === 'hondai') || L[0]).start;
 const QLINES = L.filter(l => l.sec !== 'makura' && QDEF.re.test(l.text));
@@ -1941,6 +1959,7 @@ function lights(t, now) {
   const back = started ? ease((t - TL.bow_end - 0.6) / 2.0) : 0;
   HL.stage(0.38 + 0.62 * up);
   HL.house(1 - 0.75 * up + 0.6 * back);
+  if (PHO) phLight(now, 1 - .58 * up + .45 * back, .38 + .62 * up);
   const kido = CAM.phaseName() === 'kido' || CAM.phaseName() === 'walk' ? 1 : 0;
   for (const l of HL.kidoLights) { if (l.userData.k0 === undefined) l.userData.k0 = l.intensity; l.intensity = l.userData.k0 * (0.25 + 0.75 * kido); }
 }
@@ -1968,12 +1987,13 @@ function renderLive(t, now, dt) {
   if (HAORI2) haoriSim(t); else haoriPost(t);
   fanPost(t);
   const c = CAM.update(now, attention(t));
+  if (PHO) PHO.update(CAM, camera);
   // 寄っているときは主光とにじみを一段落とす（顔が白く飛ばないように）
   const close = Math.max(0, Math.min(1, (0.75 - c.h) / 0.4));
   if (KEYL) KEYL.intensity *= 1 - 0.2 * close; bloom.strength = BLOOM0 * (1 - 0.2 * close);
   if (POST) { bokeh.uniforms.focus.value = focusDist(c.dist);   /* 2026-11-24 頭の近くがぼけた → ピントは碧の顔（頭の骨）までの距離に合わせる */ bokeh.uniforms.aperture.value = 0.0016 * (1 + 2.2 * close) * (CAM.phaseName() === 'aisle' ? 0.2 : CAM.phaseName() === 'kido' ? 0 : 1);   /* 2026-11-24 席を選ぶ札がぼけて字が読めなかった */ bokeh.uniforms.maxblur.value = 0.009; }
   world(t, now);
-  QX.set(now, qLevel(t)); UI.qualia(QDEF.label, qLevel(t));
+  QX.group.userData.put(CAM.seatName(), innerWidth < innerHeight * 0.8); QX.set(now, qLevel(t)); if (PHO) PHO.sou(ENMO.slug, qLevel(t)); UI.qualia(QDEF.label, qLevel(t));
   grade.uniforms.uFrame.value = Math.floor(now * 30) % 997;
   renderer.shadowMap.autoUpdate = true;
   composer.render();
@@ -2003,14 +2023,16 @@ fullRender = (ms) => {
   requestAnimationFrame(fullRender);
 };
 addEventListener('resize', () => {
+  if (PHO) PHO.resize(innerWidth / innerHeight < .8);
   W = innerWidth; H = innerHeight; renderer.setSize(W, H); composer.setSize(W, H);
   grade.uniforms.uRes.value.set(W * DPR, H * DPR); camera.aspect = W / H; camera.updateProjectionMatrix();
   const m = H > W ? 'v' : 'h'; if (m !== MODE) { document.body.classList.remove(MODE); MODE = m; document.body.classList.add(MODE); }
 });
 vrm.springBoneManager?.reset();
-for (let i = 0; i < 60; i++) { pose(0); vrm.update(1 / 30); }
+for (let i = 0; i < 60; i++) { pose(0); vrm.update(1 / 30); if (PHO) await PHO.breath(); }
 window.__P = P; window.__TL = TL; window.__vrm = vrm; window.__scene = scene; window.__frames = () => frames;
 window.__renderT = t => { renderLive(t, performance.now() / 1000, 1 / 30); };
+if (PHO) await PHO.prepare(vrm.scene, composer, camera).catch(e => console.warn(e)); live = true;
 requestAnimationFrame(fullRender);
 pose(0); vrm.update(0); vrm.scene.updateMatrixWorld(true); vrm.scene.visible = true;   // 2026-11-22 座った形を当ててから出す
 window.__ready = true; UI.aoiReady(TL);
@@ -2047,9 +2069,10 @@ function createCamera() {
     toAisle() { st.phase = 'aisle'; st.pos.copy(HL.aisle); },
     sit(name, now) { const s = HL.seats[name]; if (!s) return; st.from = st.pos.clone(); st.seat = s.pos.clone(); st.seatName = name; st.phase = 'sit'; st.t0 = now; st.yaw = st.pitch = 0; st.zoom = 1;
       AUD_SEAT = s.pos.clone();
-      if (name === 'sajiki' && camera.aspect < 0.8) { const g = HL.mekuri.group; g.position.x = 0.62; g.position.z = 0.32; g.rotation.y = -0.85; }   /* 2026-11-24 スマホの桟敷でめくりが碧の陰に入った → 桟敷のときだけ上手の前へ */ },
+      { const g = HL.mekuri.group; st.mk0 ||= [g.position.x, g.position.z, g.rotation.y]; st.mk = name === 'sajiki' && camera.aspect < 0.8 ? [0.62, 0.32, -0.85] : st.mk0; }   /* 2026-11-24 スマホの桟敷でめくりが碧の陰に入った → 桟敷のときだけ上手の前へ */ },
     update(now, att) {
       const dt = Math.max(0, Math.min(0.1, now - (st.lastNow || now))); st.lastNow = now;
+      if (st.mk) { const g = HL.mekuri.group, k = 1 - Math.exp(-dt * 3.4), a = [st.mk[0] - g.position.x, st.mk[1] - g.position.z, st.mk[2] - g.rotation.y], q = Math.max(...a.map(Math.abs)) < 0.002 ? 1 : k; g.position.x += a[0] * q; g.position.z += a[1] * q; g.rotation.y += a[2] * q; if (q === 1) st.mk = null; }   /* 席を替えたら、めくりも、その席の置き場へ戻す（前は桟敷の置き場のままだった） */
       let look, h = 1.3, tau = 0.9, wfT = 0.8;
       if (st.phase === 'kido') { if (HL.kenbaiki) HL.kenbaiki.group.visible = true; // 券売機は最初から画角を確定する。元の横向き位置は変更しない。
         if (camera.aspect < 0.8) st.pos.set(1.3, Y + 1.42, FZ + 2.55);
@@ -2070,11 +2093,11 @@ function createCamera() {
           st.pos.copy(e < 0.45 ? a : b);
           if (u >= 1) { st.phase = 'seat'; UI.seated(st.seatName); }
         } else st.pos.copy(st.seat).add(_cv.set(0, reducedMotion.matches ? 0 : 0.004 * Math.sin(now * 1.1), 0));
-        look = att ? att.p : STAGE; h = att ? att.h : 1.2;
+        look = att ? att.p : STAGE; h = att ? att.h : 1.2; if (PHOTO && camera.aspect >= 0.8 && st.seatName !== 'sajiki') look = look.clone().add(_cv.set(0, -0.10, 0));
         if (st.mode === 'seki') { look = ended3d() ? _cv.set(camera.aspect < 0.8 ? 0.02 : 0.1, camera.aspect < 0.8 ? 1.0 : 0.85, 0.5).clone() : _cv.set(0.35, 1.0, 0.2).clone(); h = ended3d() ? (camera.aspect < 0.8 ? 1.45 : 1.3) : (camera.aspect < 0.8 ? 1.8 : 1.15); }   /* 2026-11-20：縦長で碧を大きく・終わりに碧が切れない */   // 終わりはめくりと行灯へ目を向ける   // 2026-11-19：縦長でもめくりと行灯が入る
         tau = 1.1;
         // 2026-11-21：縦長の席は横幅で画角を決めず、碧と行灯の幅（約 1.2 m）に合わせて寄る（上下の暗い空白を減らす）
-        if (camera.aspect < 0.8 && !ended3d()) { if (st.mode === 'seki') { look = _cv.set(0.1, 0.95, 0.2).clone(); h = 1.8; wfT = 0.36; } else { look = look.clone().add(_cv.set(0.12, 0, 0)); wfT = 0.66;   /* 2026-11-24 噺の画で顔が大きすぎた → 少し引く */ /* 2026-11-23 行灯を下手へ移したので、碧を画の中ほどに */ }
+        if (camera.aspect < 0.8 && !ended3d()) { if (st.mode === 'seki') { look = _cv.set(0.1, 0.95, 0.2).clone(); h = 1.8; wfT = 0.36; } else { look = look.clone().add(_cv.set(0.12, PHOTO ? (st.seatName === 'mae' ? -0.38 : st.seatName === 'naka' ? -0.33 : 0) : 0, 0)); wfT = 0.66;   /* 2026-11-24 噺の画で顔が大きすぎた → 少し引く */ /* 2026-11-23 行灯を下手へ移したので、碧を画の中ほどに */ }
           if (st.seatName === 'sajiki') { look = look.clone().add(_cv.set(0.16, -0.04, 0.04)); wfT = 0.98; } }   /* 2026-11-24 スマホの桟敷はめくりまで入る幅に */   // 寄って観るときも行灯（館へ）が右に入る
       }
       // しばらく触らなければ、見回しと寄りを元へ戻す

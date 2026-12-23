@@ -22,12 +22,12 @@
   "@pixiv/three-vrm": "./vendor/three-vrm/three-vrm.module.min.js"
 } }
 </script>
-<link rel="preload" href="yose/fonts/yuji-boku.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="vendor/three/build/three.module.js"><link rel="modulepreload" href="vendor/three/build/three.core.js"><link rel="modulepreload" href="yose.js"><link rel="modulepreload" href="hall.js"><link rel="modulepreload" href="enmoku.js"><link rel="modulepreload" href="vendor/three/examples/jsm/environments/RoomEnvironment.js">
+<style>/* 写実の場：色の調子は仕上げの式（yose.js の grade）に入れたので、画の上のフィルターは外す */html.photo #stage canvas{filter:none}html.photo #stage::before{display:none}html.photo #stage::after{background:radial-gradient(ellipse 82% 78% at 50% 50%,rgba(0,0,0,0) 48%,rgba(3,3,2,.40) 100%);opacity:1}html.photo #hint:not(:empty),html.photo .qchip,html.photo .wait{background:none;text-shadow:0 0 2px rgba(6,4,2,.95),0 1px 3px rgba(6,4,2,.95),0 0 10px rgba(6,4,2,.9),0 0 24px rgba(6,4,2,.75)}html.photo .wait{border:0}html.photo .bar.mu-top{background:none}html.photo .bar.mu-top::before{content:"";position:fixed;left:0;right:0;top:0;height:104px;background:linear-gradient(180deg,rgba(6,4,2,.66),rgba(6,4,2,.40) 55%,rgba(6,4,2,0));pointer-events:none;z-index:-1}@media (max-aspect-ratio:4/5){html.photo .bar.mu-top::before{height:152px;background:linear-gradient(180deg,rgba(6,4,2,.88),rgba(6,4,2,.78) 50%,rgba(6,4,2,0))}}</style><script>/* 写実の場の最初の一枚は、ほかの読み込みを待たずに取りはじめる */(()=>{const q=new URLSearchParams(location.search);if(q.get('photo')==='0')return;document.documentElement.classList.add('photo');const k=(q.get('e')?'aisle':'kido')+(innerWidth/innerHeight<.8?'_sp_':'_pc_'),m=window.__phFirst={};for(const g of 'hsc'){const f=k+g+'.avif';m[f]=fetch('yose/photo/'+f+'?v=20261223a').then(r=>{if(!r.ok)throw 0;return r.blob()});m[k+g+'#']=m[f].then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'}));m[f].catch(()=>{});m[k+g+'#'].catch(()=>{})}})()</script><link rel="modulepreload" href="yose/photo.js?v=20261223a"><link rel="modulepreload" href="yose/photo_hikari.js?v=20261223a"><link rel="preload" href="yose/photo/nodes.json?v=20261223a" as="fetch" crossorigin><link rel="preload" href="yose/photo/kata.bin?v=20261223a" as="fetch" crossorigin><link rel="preload" href="yose/fonts/yuji-boku.woff2?v=20261223a" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="vendor/three/build/three.module.js"><link rel="modulepreload" href="vendor/three/build/three.core.js"><link rel="modulepreload" href="yose.js?v=20261223a"><link rel="modulepreload" href="hall.js?v=20261223a"><link rel="modulepreload" href="enmoku.js?v=20261223a"><link rel="modulepreload" href="vendor/three/examples/jsm/environments/RoomEnvironment.js">
 <style>
   /* 2026-11-24 起動を 2 秒以内に：木戸の札で使う字（約 180 字・43 KB）だけを先に読み、残りの字は使うときに読む */
-  @font-face{font-family:"PottaOneRest";src:url("yose/fonts/potta_b.woff2") format("woff2");font-display:block}
+  @font-face{font-family:"PottaOneRest";src:url("yose/fonts/potta_b.woff2?v=20261223a") format("woff2");font-display:block}
   @font-face{font-family:"PottaOne";src:url("yose/fonts/potta_a.woff2") format("woff2");font-display:block;unicode-range:U+0020,U+0022,U+0023,U+0024,U+0025,U+0027,U+0028,U+0029,U+002A,U+002B,U+002C,U+002D,U+002E,U+002F,U+0030,U+0031,U+0032,U+0033,U+0034,U+0035,U+0036,U+0037,U+0038,U+0039,U+003A,U+003B,U+003D,U+003E,U+003F,U+0041,U+0042,U+0043,U+0044,U+0045,U+0046,U+0047,U+0048,U+004B,U+004C,U+004D,U+004E,U+004F,U+0050,U+0051,U+0052,U+0053,U+0054,U+0055,U+0056,U+0059,U+005F,U+0061,U+0062,U+0063,U+0064,U+0065,U+0066,U+0067,U+0068,U+0069,U+006A,U+006B,U+006C,U+006D,U+006E,U+006F,U+0070,U+0072,U+0073,U+0074,U+0075,U+0076,U+0077,U+0078,U+0079,U+007A,U+007B,U+007C,U+007D,U+3042,U+3044,U+3046,U+3048,U+304B,U+304C,U+304D,U+304F,U+3055,U+3057,U+3059,U+305A,U+305C,U+305F,U+3061,U+3064,U+3067,U+3068,U+306A,U+306B,U+306E,U+3078,U+3079,U+307E,U+307F,U+3081,U+3082,U+3084,U+3088,U+3089,U+308B,U+308C,U+3092,U+3093,U+4E00,U+4E03,U+4E09,U+4E2D,U+4E57,U+4E8C,U+4E94,U+4F53,U+5149,U+5168,U+516B,U+516D,U+5176,U+5199,U+5206,U+523B,U+524D,U+5302,U+53D7,U+56DB,U+571F,U+5730,U+591C,U+5B88,U+5BC4,U+5E2D,U+5EA7,U+604B,U+63FA,U+6577,U+6587,U+65B9,U+661F,U+666F,U+6708,U+6765,U+685F,U+6A2A,U+6B05,U+6B21,U+7269,U+72AC,U+7372,U+7559,U+756A,U+7573,U+767E,U+76EE,U+771F,U+79D2,U+7B11,U+7C92,U+7CF8,U+7D04,U+8033,U+805E,U+82B1,U+86DB,U+86FE,U+8702,U+8718,U+898B,U+8FD1,U+9045,U+9053,U+96E8,U+9762,U+98A8,U+9928,U+9AD8}
-  @font-face{font-family:"KleeSub";src:url("yose/fonts/klee-sb.woff2") format("woff2");font-weight:600;font-display:swap}
+  @font-face{font-family:"KleeSub";src:url("yose/fonts/klee-sb.woff2?v=20261223a") format("woff2");font-weight:600;font-display:swap}
   /* mitsulab の共通トークン（12_ブランド/_共通3D/tokens.css から、このページで使う分）。層の色＝culture（小豆） */
   :root{
     --ml-bg:#03060f; --ml-ink:#eef5fb; --ml-ink-2:#c3cce0; --ml-ink-3:#8f9bb4;
@@ -154,7 +154,7 @@
     .hud{left:var(--g);justify-content:center}   /* 2026-11-22：スマホは操作の列を中央に（左右の余白をそろえる） */
   }
   @media (prefers-reduced-motion: reduce){ .sheet,.drawer,.card{transition:none} }
-  /* 2026-11-19：演目・席・終わりの選びは 3D の札と行灯で。2D の並びは読み上げ用に残す */
+  /* 2026-11-19：演目・席・終わりの選びは 3D の札で。2D の並びは読み上げ用に残す */
   #sKido,#sSeat,#sEnd{position:fixed!important;left:0;top:0;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;padding:0!important;opacity:1!important;transform:none!important}
   #hint{position:fixed;left:0;right:0;bottom:calc(22px + var(--sb,0px));z-index:4;text-align:center;pointer-events:none;padding:0 var(--g,16px);color:#fff6e4;font-family:var(--ml-serif,serif);font-size:clamp(.95rem,2.6vw,1.15rem);letter-spacing:.12em;line-height:1.7;text-shadow:0 1px 3px #000,0 0 14px #000,0 0 28px rgba(0,0,0,.8);transition:opacity .4s}
   #hint small{display:block;font-size:.78em;letter-spacing:.08em;color:#e9dcc2}
@@ -310,7 +310,7 @@ button#go,button#menu,button#bkX,a[href^="https://mitsulab.jp/x/58/"][target="_t
   </div>
   <div data-pane="yose" hidden>
     <h2>この寄席のこと</h2>
-    <p>木戸の脇の券売機で演目の釦を押すと、切符が出ます。木戸のもぎりで半券をもいで客席へ。券売機は昔の切符の機械に見立てた自作で、寄席に実際にある設備ではありません。木戸（入口）の上には演目名のまねき、客席の左右には提灯と畳の桟敷。高座には座布団、上手（客席から見て右）に高座の演者の名を出すめくり。噺は江戸の型なので、ふだんは見台と膝隠しを置きません。見台・小拍子・膝隠しは上方（関西）の落語の道具です。下の切りかえで、上方の高座のしつらいも見られます。</p>
+    <p>木戸の脇の券売機で演目の釦を押すと、切符が出ます。木戸のもぎりで半券をもいで客席へ。券売機は昔の切符の機械に見立てた自作で、寄席に実際にある設備ではありません。木戸（入口）の脇と客席には提灯、客席の左右には畳の桟敷。高座には座布団と、左右にろうそくの燭台。上手（客席から見て右）に、演目の名を出すめくり（ふつうの寄席では、演者の名を出します）。噺は江戸の型なので、ふだんは見台と膝隠しを置きません。見台・小拍子・膝隠しは上方（関西）の落語の道具です。下の切りかえで、上方の高座のしつらいも見られます。</p>
     <p>席に座ると、出囃子が鳴って高座が明るくなり、碧がお辞儀をして話しはじめます。まくらでは本に書いてある事実だけを話し、羽織を脱いで本題（江戸の作り話）へ。人物が替わると顔の向き（上下〈かみしも〉）が替わり、扇子と手拭いで物を見立てます。サゲのあと、正面を向いてお辞儀をします。</p>
     <p>本題のあいだ、高座の後ろの襖や客席の空気に、その噺の生き物や機械の受けとり方を、淡い模式として重ねます（下の「層」で消せます）。ほかのものの感じ方そのものは渡せないので、典拠にもとづいて人の感覚へ置きかえたものです。</p>
     <p><button class="ml-btn" id="bKami" type="button" aria-pressed="false">上方の高座にする（見台・膝隠しを置く）</button></p>
@@ -324,8 +324,8 @@ button#go,button#menu,button#bkX,a[href^="https://mitsulab.jp/x/58/"][target="_t
     <ul>
       <li>語り：碧（あおい）── ほかのものの受けとり方を、人の言葉に訳して語ります。落語はひとりで全部の役を演じる芸なので、登場する人物も同じ碧の声で、速さ・高さ・抑揚を変えて分けています。</li>
       <li>声：<strong>VOICEVOX:冥鳴ひまり</strong>。<a href="https://voicevox.hiroshiba.jp/">VOICEVOX</a>／<a href="https://www.meimeihimari.com/terms-of-use">冥鳴ひまりの利用規約</a></li>
-      <li>姿：碧の 3D は VRoid Studio で作ったもの。寄席の建物・高座・提灯・客席は three.js で描いたもので、檜と杉の板の質感は <a href="https://polyhaven.com/">Poly Haven</a> の CC0 素材です。</li>
-      <li>書体：字幕は <strong>Klee One</strong>、めくりとまねきは <strong>Potta One</strong>（どちらも SIL Open Font License 1.1）。寄席文字そのものではなく、太い筆の書体で寄席の札に見立てています。</li>
+      <li>姿：碧の 3D は VRoid Studio で作ったもの。寄席の建物・高座・提灯・客席の人は、mitsulab が 3D で組み、灯りの当たり方を Blender で計算した画です。板と漆喰の質感は <a href="https://polyhaven.com/">Poly Haven</a>、客席の人の体と服は <a href="https://static.makehumancommunity.org/about/license.html">MakeHuman</a> の、どちらも CC0 の素材をもとにしています。</li>
+      <li>書体：字幕は <strong>Klee One</strong>、めくりと額は <strong>Yuji Boku</strong>、席の札は <strong>Potta One</strong>（いずれも SIL Open Font License 1.1）。寄席文字そのものではなく、太い筆の書体で寄席の札に見立てています。</li>
       <li>音：出囃子・受け囃子・太鼓・拍手・客席のざわめきは、数式から合成した音です（録音や既存の曲は使っていません）。</li>
       <li>寄席の道具の言い方は <a href="https://ja.kyoto.travel/traditionalculture/rakugo.php">京都観光Navi「落語」</a> で確かめました。実在の寄席の名前や意匠は写していません。</li>
     </ul>
@@ -341,13 +341,9 @@ button#go,button#menu,button#bkX,a[href^="https://mitsulab.jp/x/58/"][target="_t
 <div class="fail" id="fail" hidden><p>この端末では 3D の寄席をひらけませんでした。<br><a href="douga.html">映像で観る</a>（同じ 9 席の動画）をどうぞ。</p></div>
 
 <script type="module">
-import { ENM, QL } from './enmoku.js';
+import { ENM, QL } from './enmoku.js?v=20261223a';
 const $ = s => document.querySelector(s);
-// 2026-11-19 本人「rakugo と yose が同じようなので統合して」：旧 Qualia/yose の「あわせて訪ねる館の部屋」を高座の下手の行灯に
-const MUSEUM = 'https://mitsulab-soil.github.io/museum/';
-const ROOM = { hachi: ['やさい百景', '花と受粉', 'yasai'], mimizu: ['つち百景', '土の中', 'tsuchi'], ga: ['かぜ百景', '夜風に乗る匂い', 'kaze'], kumo: ['あめ百景', '雨粒と獲物の揺れを糸で聞く', 'ame'], inu: ['かぜ百景', '地面と風の匂い', 'kaze'], keyaki: ['つち百景', '土から来ない目方', 'tsuchi'], shashin: ['たいよう百景', '光で写す', 'taiyo'], hoshi: ['つき百景', '月の光も約 1.3 秒前', 'tsuki'] };
 const hint = (a, b) => { $('#hint').innerHTML = a ? a + (b ? `<small>${b}</small>` : '') : ''; };
-const toKan = () => { const r = ROOM[cur]; if (r) window.open(MUSEUM + '?room=' + r[2], '_blank', 'noopener'); };
 const q = new URLSearchParams(location.search);
 if (q.get('lang') === 'en') location.replace('douga.html' + location.search + location.hash);   // 英語は映像版のまま
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
@@ -358,6 +354,7 @@ const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2
 const audio = new Audio(); audio.preload = 'auto';
 let AC = null;
 const ac = () => { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC; };
+addEventListener('hallready', () => (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }, { timeout: 1500 }), { once: true });
 function noiseBuf(sec) { const a = ac(); const b = a.createBuffer(1, a.sampleRate * sec, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
 function taiko(t0, gain = 0.5, f0 = 150) {   // 締め太鼓より低い、胴の太鼓（膜の音の下がり＋皮を打つ音）
   const a = ac(); if (!a) return;
@@ -411,7 +408,6 @@ function fillList() {
   document.querySelectorAll('.card').forEach(c => c.setAttribute('aria-current', String(c.dataset.slug === cur)));
 }
 function info(w) {
-  const r = ROOM[w.slug]; if (r && window.__HL?.andon) window.__HL.andon.set(r[0], r[1]);
   $('#dT').textContent = `${w.t}（${w.r}）`; $('#dLead').textContent = w.lead; $('#dInvite').textContent = w.invite; $('#dFic').textContent = w.fic;
   $('#dSrc').innerHTML = w.src.map(([a, b]) => `<li>${a}<small>${b}</small></li>`).join(''); $('#dWarn').textContent = w.warn || '';
   $('#dLayer').textContent = QL[w.slug].label + '。噺のじゃまにならないよう、本題のあいだだけ淡く出します。';
@@ -431,8 +427,8 @@ function choose(slug) {
   chosenRes(slug);
 }
 $('#list').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) { if (!cur) choose(c.dataset.slug); else choose(c.dataset.slug); } });
-const showTags = on => { for (const t of (window.__HL?.seatTags || [])) if (t.geometry.type === 'PlaneGeometry') t.visible = on; };
-function sitAt(k) { document.body.classList.remove('aisle'); sheet('#sSeat', false); showTags(false); if (window.__HL?.andon) { const g = window.__HL.andon.group; g.visible = true; } hint(''); window.__CAM.sit(k, performance.now() / 1000); }
+const showTags = on => { for (const t of (window.__HL?.seatTags || [])) if (t.children.length) t.visible = on; };
+function sitAt(k) { document.body.classList.remove('aisle'); sheet('#sSeat', false); showTags(false); hint(''); window.__CAM.sit(k, performance.now() / 1000); }
 document.querySelectorAll('[data-seat]').forEach(b => b.addEventListener('click', () => { unlock(); sitAt(b.dataset.seat); }));
 function maybeStart() {
   if (!seated || playing || ended) return;
@@ -450,10 +446,10 @@ window.__UI = {
   audio, chosen,
   hallReady(HL) {
     $('#loading').hidden = true; window.__tReady = performance.now(); window.MLLoader?.done();   // 2026-11-03：寄席の準備ができたら閉じる（最長 5 秒）
-    // 2026-11-19：選ぶのはすべて 3D の物＝木戸のまねき（演目）・通路の木札（席）・高座の下手の行灯（館へ）・終わりのめくり（次の一席）
+    // 2026-11-19：選ぶのはすべて 3D の物＝木戸のまねき（演目）・通路の木札（席）・終わりのめくり（次の一席）
     const ray = new (window.__THREE.Raycaster)(), v = new (window.__THREE.Vector2)(), stEl = document.getElementById('stage');
     HL.mekuriHit = (() => { const T = window.__THREE, m = new T.Mesh(new T.BoxGeometry(0.9, 1.3, 0.4), new T.MeshBasicMaterial({ visible: false })); m.position.set(0, 0.5, 0); HL.mekuri.group.add(m); return m; })();
-    const targets = () => { const P = window.__CAM.phaseName(); if (!cur && P === 'kido') return HL.boardHits; if (P === 'aisle' && !seated) return HL.seatTags; const t = HL.andon.group.visible ? [HL.andon.hit] : []; if (ended) t.push(HL.mekuriHit); return t; };
+    const targets = () => { const P = window.__CAM.phaseName(); if (!cur && P === 'kido') return HL.boardHits; if (P === 'aisle' && !seated) return HL.seatTags; return ended ? [HL.mekuriHit] : []; };
     const pick = e => { v.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(v, window.__camera); return ray.intersectObjects(targets(), false)[0]; };
     let down = null, lit = null;
     const glow = m => { if (lit === m) return; if (lit) lit.emissiveIntensity = lit.userData.e0; lit = m || null; if (lit) { if (lit.userData.e0 === undefined) lit.userData.e0 = lit.emissiveIntensity; lit.emissiveIntensity = lit.userData.e0 + 0.35; } stEl.classList.toggle('pick', !!lit); };
@@ -462,7 +458,7 @@ window.__UI = {
     stEl.addEventListener('click', e => {
       if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10) return;   // なぞって見回したときは選ばない
       const h = pick(e); if (!h) return; const u = h.object.userData; glow(null);
-      if (u.slug) choose(u.slug); else if (u.seat) { unlock(); sitAt(u.seat); } else if (u.andon) toKan(); else if (u.next) location.href = `?e=${u.next}`;
+      if (u.slug) choose(u.slug); else if (u.seat) { unlock(); sitAt(u.seat); } else if (u.next) location.href = `?e=${u.next}`;
     });
     window.__pick3d = (x, y) => { const h = pick({ clientX: x, clientY: y }); return h ? Object.keys(h.object.userData).join(',') : ''; };   // 確かめ用
     const e0 = q.get('e') || location.hash.replace('#', '');   // 前の版の #slug のリンクも効く
@@ -488,10 +484,10 @@ function endPanel() {
   const i = ENM.findIndex(x => x.slug === cur), w = ENM[i], nx = ENM[(i + 1) % ENM.length];
   $('#endT').textContent = `${w.t}　おしまい`; $('#endInvite').textContent = w.invite;
   $('#bNext').textContent = `次の一席　${nx.t}`; $('#bNext').onclick = () => location.href = `?e=${nx.slug}`;
-  document.body.classList.remove('quiet'); sheet('#sEnd', true); window.__ended = true; window.__CAM.setMode('seki');   // 引いて、めくりと行灯が見えるように
+  document.body.classList.remove('quiet'); sheet('#sEnd', true); window.__ended = true; window.__CAM.setMode('seki');   // 引いて、めくりが見えるように
   var mk = function(){ if (window.__ended) window.__HL.mekuri.set(nx.t, '次の一席'); };   // 2026-11-29：めくりを次へ替える前に、噺の生き物が紙から抜け出す（抜けきってから替える）
   setTimeout(function(){ if (!(window.__nukeru && window.__nukeru(w.slug, mk))) mk(); }, 900); if (window.__HL.mekuriHit) window.__HL.mekuriHit.userData.next = nx.slug;
-  const r = ROOM[cur]; hint(`<span class="inv"><b>きょうのさそい</b>${w.invite}</span>`, `めくりを押すと、次の一席「${nx.t}」${r ? `・行灯で館の${r[0]}へ` : ''}`);   // 2026-11-20：終わりは、まず外の景色へのさそいを読ませる
+  hint(`<span class="inv"><b>きょうのさそい</b>${w.invite}</span>`, `めくりを押すと、次の一席「${nx.t}」`);   // 2026-11-20：終わりは、まず外の景色へのさそいを読ませる
 }
 $('#bAgain').onclick = () => { sheet('#sEnd', false); hint(''); window.__ended = false; ended = false; clapped = false; playing = false; audio.currentTime = 0; maybeStart(); };
 const openProg = () => { sheet('#sEnd', false); sheet('#sSeat', false); sheet('#sKido', true); $('#sKido h1').textContent = '番組'; $('#sKido p').textContent = 'めくりをえらぶと、その一席へ替わります。'; };
@@ -514,7 +510,7 @@ $('#bSeat').onclick = () => { const order = ['mae', 'naka', 'sajiki'], n = order
 addEventListener('keydown', e => { if (e.code === 'Space' && playing && !e.target.closest('button')) { e.preventDefault(); $('#bPlay').click(); } if (e.key === 'Escape') $('#drawer').classList.remove('on'); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && playing && !audio.paused) $('#bPlay').click(); });
 // 3D の寄席を読む（three.js が読めなければ映像へ）
-import('./yose.js').catch(err => { console.error(err); window.__errs = (window.__errs || []).concat(String(err)); $('#fail').hidden = false; window.MLLoader?.done(); });
+import('./yose.js?v=20261223a').catch(err => { console.error(err); window.__errs = (window.__errs || []).concat(String(err)); $('#fail').hidden = false; window.MLLoader?.done(); });
 </script>
 <div id="nukeru" aria-hidden="true"></div>
 <script>

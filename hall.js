@@ -8,6 +8,7 @@ export async function buildHall(ctx) {
   const { THREE, scene, renderer, KOZA_Y, rnd, ENM, BASE } = ctx;
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
   const LITE = !!ctx.lite;
+  const PH = !!ctx.photo;   // 写実の場（photo.js）。建物・椅子・客・提灯は画のほうにあるので作らない。動く物と灯りだけを作る
   const out = { particles: null, audience: [], lanternMats: [], flickerLights: [], boards: [], boardHits: [], seats: {}, houseMats: [], seatTags: [] };
   const texL = new THREE.TextureLoader();
   // 板の質感は待たずに建物を出し、届いたら貼る（起動を速く）。clone した写しにも届いた絵を配る
@@ -19,9 +20,9 @@ export async function buildHall(ctx) {
     normalMap: loadTex(`sozai/${name}/${name}_nor_1k.jpg`, false),
     roughnessMap: loadTex(`sozai/${name}/${name}_rough_1k.jpg`, false),
   });
-  const HINOKI = pbr('hinoki_planks'), SUGI = pbr('japanese_cedar_planks');
+  const HINOKI = PH ? null : pbr('hinoki_planks'), SUGI = PH ? null : pbr('japanese_cedar_planks');
   // 2026-11-21 本人「木は歴史のひだを重ねた趣深いものに」：床と壁は年月を経た古材（Poly Haven CC0 の old_wood_floor・dark_wooden_planks）
-  const OLD = pbr('old_wood_floor'), DARK = pbr('dark_wooden_planks');
+  const OLD = PH ? null : pbr('old_wood_floor'), DARK = pbr('dark_wooden_planks');
   function texMat(T, rx, ry, color, rough = 0.6, gloss = 0) {
     // 古材の艶（手と足に磨かれた上澄み）は薄い clearcoat で。スマホは軽い材質のまま
     const m = gloss && !LITE ? new THREE.MeshPhysicalMaterial({ color, roughness: rough, envMapIntensity: 0.5, normalScale: new THREE.Vector2(1.0, 1.0), clearcoat: gloss, clearcoatRoughness: 0.42 })
@@ -38,10 +39,10 @@ export async function buildHall(ctx) {
   out.HALL_Y = HALL_Y; out.BACK_Z = BACK_Z;
   const lacq = new THREE.MeshStandardMaterial({ color: 0x140c08, roughness: 0.32 });
   const darkWood = new THREE.MeshStandardMaterial({ color: 0x2a1a10, roughness: 0.55 });
-  // 2026-11-21 本人「演目の紙もかっこよく」：めくり・まねき・行灯の字＝Yuji Boku（OFL・太い筆の字。既存の寄席文字の意匠は写さず、
+  // 2026-11-21 本人「演目の紙もかっこよく」：めくり・まねきの字＝Yuji Boku（OFL・太い筆の字。既存の寄席文字の意匠は写さず、
   // 太らせて詰めた縦組みと墨のにじみで寄席の札らしく）。紙は楮の繊維とむらを描いた和紙
   const YF = 'YujiBoku';
-  try { const ff = new FontFace(YF, `url(${BASE}fonts/yuji-boku.woff2)`); document.fonts.add(await Promise.race([ff.load(), new Promise((_, rj) => setTimeout(rj, 450))])); }   /* 2026-11-24 起動を待たせない（index.html で先に読み始める・遅ければ PottaOne） */ catch (e) { /* 読めなければ PottaOne */ }
+  try { const ff = new FontFace(YF, `url(${BASE}fonts/yuji-boku.woff2?v=20261223a)`); document.fonts.add(await Promise.race([ff.load(), new Promise((_, rj) => setTimeout(rj, 450))])); }   /* 2026-11-24 起動を待たせない（index.html で先に読み始める・遅ければ PottaOne） */ catch (e) { /* 読めなければ PottaOne */ }
   const washi = (g, w, h, s0, base = '#f0e7d2') => {
     g.fillStyle = base; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 36; i++) { const x = rnd(s0 + i) * w, y = rnd(s0 + i + 50) * h, r = (0.12 + rnd(s0 + i + 99) * 0.3) * w, a = 0.03 + 0.05 * rnd(s0 + i + 7);
@@ -69,17 +70,17 @@ export async function buildHall(ctx) {
   {
     const { RoomEnvironment } = ctx.RoomEnvironment;
     const pm = new THREE.PMREMGenerator(renderer);
-    scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    if (!PH) scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environmentIntensity = 0.12;
   }
   scene.background = new THREE.Color(0x05060a);
   // 2026-11-21：画の四隅を夜の暗さに沈める（灯の届く高座が浮かぶように。押す操作はさえぎらない）
   { const st = document.getElementById('stage'); if (st && !st.querySelector('.yose-vig')) { const v = document.createElement('div'); v.className = 'yose-vig';
-      v.style.cssText = 'position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 52%,rgba(0,0,0,0) 42%,rgba(3,2,1,.72) 100%)'; st.appendChild(v); } }
+      v.style.cssText = 'position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 52%,rgba(0,0,0,0) 42%,rgba(3,2,1,'+(PH?0:.72)+') 100%)'; st.appendChild(v); } }
   scene.fog = new THREE.Fog(0x060403, 7, 21);
 
   // ==== 舞台と高座 ===========================================================================
-  {
+  if (!PH) {
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(2 * WALL_X, STAGE_Z1 + 3.2), texMat(OLD, 3.2, 1.6, 0x8a6a4c, 0.62, 0.35));
     fl.rotation.x = -Math.PI / 2; fl.position.set(0, 0, (STAGE_Z1 - 3.2) / 2); fl.receiveShadow = true; scene.add(fl);
     box(2 * WALL_X, -HALL_Y, 0.08, texMat(DARK, 5, 0.4, 0x5a4636, 0.7), 0, HALL_Y / 2, STAGE_Z1 + 0.04);
@@ -131,7 +132,7 @@ export async function buildHall(ctx) {
     scene.add(g, kk); out.kendai = [g, kk];
   }
   // ---- 高座の後ろ：襖（鳥の子に金の砂子）と欄間、奥の杉の板壁・袖の幕
-  {
+  if (PH) { out.fusumaZ = -1.15; out.fusumaW = 3.8; out.fusumaH = 1.95; } else {
     // 2026-11-21 本人「もっと雰囲気のある場所で」：高座の後ろを古びた金屏風に（箔一枚ずつの色むら・箔足の線・くもり）
     const fusuma = canvasTex(512, 1024, (g, w, h) => {
       // 箔は少しずつずらして重ねて貼る（段ごとに横へずれ、継ぎ目は細く不揃い）。一枚ごとに淡い斜めの照りと色の差
@@ -141,7 +142,7 @@ export async function buildHall(ctx) {
         for (let x = -off; x < w; x += S - 1.5) { const k = rnd(x * 7.1 + y * 13.3 + 5), k2 = rnd(x * 3.3 + y * 5.7 + 9), dx = (rnd(x + y * 3 + 17) - 0.5) * 2.2, dy = (rnd(x * 5 + y + 19) - 0.5) * 2.2;
           const gr = g.createLinearGradient(x, y, x + S, y + S); const c0 = [176 + k * 10 - k2 * 5, 136 + k * 8 - k2 * 6, 56 + k * 6], c1 = [164 + k * 8, 124 + k * 7 - k2 * 4, 50 + k * 5];
           gr.addColorStop(0, `rgb(${c0.map(v => v | 0)})`); gr.addColorStop(1, `rgb(${c1.map(v => v | 0)})`); g.fillStyle = gr; g.fillRect(x + dx, y + dy, S, S);
-          g.strokeStyle = `rgba(92,62,20,${0.10 + 0.14 * k2})`; g.lineWidth = 0.6 + k * 0.8; g.strokeRect(x + dx + 0.5, y + dy + 0.5, S, S); } }
+          g.strokeStyle = `rgba(92,62,20,${0.03 + 0.05 * k2})`; g.lineWidth = 0.6 + k * 0.8; g.strokeRect(x + dx + 0.5, y + dy + 0.5, S, S); } }
       // 細かい粒（箔の皺・擦れ）
       for (let i = 0; i < 22000; i++) { g.fillStyle = rnd(i + 21) > 0.55 ? `rgba(255,232,165,${0.07 * rnd(i + 23)})` : `rgba(60,38,10,${0.09 * rnd(i + 25)})`; const x = rnd(i + 27) * w, y = rnd(i + 29) * h; g.fillRect(x, y, 1 + rnd(i + 31) * 2.5, 1); }
       // くすみ（大小の雲のような曇り・下ほど煤ける）
@@ -257,7 +258,7 @@ export async function buildHall(ctx) {
       const st = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.02, 0.62, 10), brass); st.position.y = 0.31; g.add(st);
       const ft = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.03, 18), brass); ft.position.y = 0.015; g.add(ft);
       const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.03, 0.025, 18), brass); dish.position.y = 0.63; g.add(dish);
-      const cd = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.12, 12), wax); cd.position.y = 0.70; g.add(cd);
+      const cd = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.12, 12), wax); cd.position.y = 0.70; g.add(cd); if (PH) g.remove(st, ft, dish, cd);
       const f1 = new THREE.Mesh(fg, flameMat(0xffd890, 0.95)); f1.scale.set(0.009, 0.026, 0.009); f1.position.y = 0.765;
       const f2 = new THREE.Mesh(fg, flameMat(fcol, 0.35)); f2.scale.set(0.02, 0.05, 0.02); f2.position.y = 0.755;
       g.add(f1, f2);
@@ -282,7 +283,7 @@ export async function buildHall(ctx) {
   }
 
   // ==== 客席 =================================================================================
-  {
+  if (!PH) {
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(2 * WALL_X, BACK_Z - STAGE_Z1), texMat(OLD, 3, 2.4, 0x5a4634, 0.7, 0.25));
     fl.rotation.x = -Math.PI / 2; fl.position.set(0, HALL_Y, (BACK_Z + STAGE_Z1) / 2); fl.receiveShadow = true; scene.add(fl);
     if (fl.material.isMeshPhysicalMaterial) { fl.material.clearcoat = 0.6; fl.material.clearcoatRoughness = 0.16; }   /* 2026-11-24 本人の参考画像：磨かれた木の床に灯が映る（スマホは軽い材質のまま） */
@@ -306,7 +307,7 @@ export async function buildHall(ctx) {
     { const p = new THREE.Mesh(new THREE.PlaneGeometry(1.5, CEIL_Y - 1.4), bw); p.rotation.y = Math.PI; p.position.set(0, (CEIL_Y + 1.4) / 2, BACK_Z); scene.add(p); }
   }
   // 2026-11-23 本人の参考画像：奥の灯は大きくぼけた光の玉に（被写界深度の模式。光る板を重ねるだけ・スマホは数を減らす）
-  { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  if (!PH) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
     gr.addColorStop(0, 'rgba(255,214,150,.95)'); gr.addColorStop(.55, 'rgba(255,196,120,.55)'); gr.addColorStop(.8, 'rgba(255,186,110,.18)'); gr.addColorStop(1, 'rgba(255,180,100,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     const bm = new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.32, fog: false });
@@ -326,7 +327,7 @@ export async function buildHall(ctx) {
     else { g.beginPath(); g.moveTo(0, -30); g.lineTo(26, 0); g.lineTo(0, 30); g.lineTo(-26, 0); g.closePath(); g.fill(); }
     g.restore();
   });
-  const lanternGeo = (() => { const pts = []; for (let i = 0; i <= 16; i++) { const a = i / 16; pts.push(new THREE.Vector2(Math.sin(a * Math.PI) * 0.17 + 0.03, (a - 0.5) * 0.46)); } return new THREE.LatheGeometry(pts, 24); })();
+  const lanternGeo = PH ? null : (() => { const pts = []; for (let i = 0; i <= 16; i++) { const a = i / 16; pts.push(new THREE.Vector2(Math.sin(a * Math.PI) * 0.17 + 0.03, (a - 0.5) * 0.46)); } return new THREE.LatheGeometry(pts, 24); })();
   function chochin(x, y, z, k, accent, seed, scale = 1) {
     const t = paperLantern(seed, accent);
     const m = new THREE.MeshStandardMaterial({ color: 0x2a1a0c, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: k, roughness: 0.9, map: t });
@@ -338,13 +339,13 @@ export async function buildHall(ctx) {
   }
   {
     let i = 0;
-    for (const sx of [-1, 1]) for (let z = 2.2; z < BACK_Z - 0.4; z += 1.05) chochin(sx * (WALL_X - 0.38), 2.65, z, 0.9, i % 2 ? '#7a1e1e' : '#1e1e1e', rnd(i++ + 70), 0.9);
-    for (const sx of [-1, 1]) chochin(sx * 2.7, 2.5, 1.55, 1.1, '#7a1e1e', rnd(sx + 90), 1.15);   // 舞台の左右の大きい提灯
+    if (!PH) for (const sx of [-1, 1]) for (let z = 2.2; z < BACK_Z - 0.4; z += 1.05) chochin(sx * (WALL_X - 0.38), 2.65, z, 0.9, i % 2 ? '#7a1e1e' : '#1e1e1e', rnd(i++ + 70), 0.9);
+    if (!PH) for (const sx of [-1, 1]) chochin(sx * 2.7, 2.5, 1.55, 1.1, '#7a1e1e', rnd(sx + 90), 1.15);   // 舞台の左右の大きい提灯
     for (const [x, z] of [[-3.6, 4.5], [3.6, 4.5]]) { const p = new THREE.PointLight(0xffa860, 0.5, 6, 2); p.position.set(x, 2.4, z); scene.add(p); out.flickerLights.push([p, 0.12]); }
     const hemi = new THREE.HemisphereLight(0xa88a68, 0x120c06, 0.07); scene.add(hemi); out.hemi = hemi; hemi.userData.k0 = hemi.intensity;
   }
   // ---- 椅子の列（真ん中に通路）と、左右の桟敷（畳に座布団）。客は黒い影（舞台を向いて座る）
-  const tatami = canvasTex(256, 512, (g, w, h) => {
+  const tatami = PH ? null : canvasTex(256, 512, (g, w, h) => {
     g.fillStyle = '#8f8a5a'; g.fillRect(0, 0, w, h);
     for (let y = 0; y < h; y += 3) { g.fillStyle = `rgba(${y % 6 ? '60,58,30' : '170,165,110'},.35)`; g.fillRect(0, y, w, 1); }
     g.fillStyle = '#1e2430'; g.fillRect(0, 0, 14, h); g.fillRect(w - 14, 0, 14, h);
@@ -366,7 +367,7 @@ export async function buildHall(ctx) {
     const rows = [2.7, 3.5, 4.3, 5.1, 5.9, 6.7], cols = [0.75, 1.35, 1.95, 2.55, 3.15];
     const keep = new Set(['0.75,2.7', '-0.75,4.3', '-0.75,3.5', '-1.35,3.5', '-0.75,2.7']);   // 選べる席（前・まん中）は空けておく
     let n = 0;
-    for (const z of rows) for (const sx of [-1, 1]) for (const cx of cols) {
+    for (const z of PH ? [] : rows) for (const sx of [-1, 1]) for (const cx of cols) {
       const x = sx * cx;
       const back = new THREE.Mesh(chairGeoBack, seatM); back.position.set(x, HALL_Y + 0.68, z + 0.28); scene.add(back);
       const cu = new THREE.Mesh(chairGeoCush, seatM); cu.position.set(x, HALL_Y + 0.42, z + 0.05); scene.add(cu);
@@ -374,7 +375,7 @@ export async function buildHall(ctx) {
       n++;
     }
     // 桟敷
-    for (const sx of [-1, 1]) {
+    for (const sx of PH ? [] : [-1, 1]) {
       const deck = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.35, 5.6), texMat(HINOKI, 0.8, 3, 0x4a3524, 0.6)); deck.position.set(sx * 4.75, HALL_Y + 0.175, 5.0); scene.add(deck);
       const tm = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 5.56), new THREE.MeshStandardMaterial({ map: tatami, roughness: 0.9 })); tm.rotation.x = -Math.PI / 2; tm.position.set(sx * 4.75, HALL_Y + 0.352, 5.0); scene.add(tm);
       box(1.4, 0.06, 0.06, darkWood, sx * 4.75, HALL_Y + 0.38, 2.2);
@@ -409,34 +410,10 @@ export async function buildHall(ctx) {
       if (innerWidth / innerHeight < .8) tag.scale.setScalar(.72); else { tag.scale.setScalar(.62); tag.position.y += 0.085; }   /* 2026-11-24 PC で下の案内が「中」の札に重なった → 札を小さく上げる */   /* 2026-11-23 PC で札の下が画面で切れた */   /* 2026-11-22 スマホで席の札が高座を大きく隠した → 小さく（押せる範囲 hit はそのまま） */ tag.userData.seat = k; hit.userData.seat = k; tag.userData.mat = m; hit.userData.mat = m; tag.visible = false; scene.add(tag); out.seatTags.push(tag, hit);
     }
   }
-  // 2026-11-19：館への置き行灯（旧 Qualia/yose の「あわせて訪ねる館の部屋」を、高座の下手の行灯にした。押すと Qualia Museum のその部屋へ）
-  {
-    const g = new THREE.Group(); const H = 0.62, W = 0.3;
-    let cv = null; const tex = canvasTex(256, 512, (c) => { cv = c.canvas; });
-    const paper = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, emissive: 0xffd8a0, emissiveIntensity: 0.55, side: THREE.DoubleSide }); paper.emissiveMap = tex;
-    const sidePaper = new THREE.MeshStandardMaterial({ color: 0xf3e8d2, roughness: 0.9, emissive: 0xffd8a0, emissiveIntensity: 0.55, side: THREE.DoubleSide });   // 2026-11-23 字は正面だけ（横から二重に読めた）
-    for (let i = 0; i < 4; i++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(W, H), i ? sidePaper : paper); const a = i * Math.PI / 2; p.position.set(Math.sin(a) * W / 2, H / 2 + 0.08, Math.cos(a) * W / 2); p.rotation.y = a; g.add(p); }
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(0.025, H + 0.12, 0.025, darkWood, sx * W / 2, (H + 0.12) / 2, sz * W / 2, g);
-    box(W + 0.05, 0.03, W + 0.05, darkWood, 0, H + 0.12, 0, g); box(W + 0.05, 0.03, W + 0.05, darkWood, 0, 0.08, 0, g);
-    const lamp = new THREE.PointLight(0xffc98a, 0.5, 2.4, 2); lamp.position.set(0, H / 2 + 0.08, 0); g.add(lamp);
-    const hit = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.85, 0.42), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 0.4; hit.userData.andon = true; hit.userData.mat = paper; g.add(hit);
-    g.position.set(-1.05, 0.45, 0.05); g.scale.setScalar(0.8); g.rotation.y = 0.3;   /* 2026-11-23 桟敷から観ると行灯が碧の体を隠した → 下手の奥へ */ if (innerWidth < innerHeight) { g.position.set(-0.33, 0.45, -0.4); g.scale.setScalar(0.7); g.rotation.y = 0.2; }   /* 2026-11-23 スマホは碧の左うしろへ（画の左端で切れていた） */ g.visible = false; scene.add(g);   // 高座の上・座布団の上手の手前（前幕に隠れず、座って観ている間も入る）。座ってから灯す
-    out.andon = {
-      group: g, hit,
-      set(room, why) {
-        const c = cv.getContext('2d'), w = cv.width, h = cv.height; washi(c, w, h, 700, '#efe4cc');
-        yoseLine(c, '館へ', w / 2, 54, 46, '#8a2216');
-        yoseText(c, room, w / 2, 96, h - 96, 72, '#16110c', w * 0.5);
-        c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.fillStyle = '#4a3220'; c.font = '400 22px "Klee One", serif'; const ws = [...why]; const ln = []; for (let i = 0; i < ws.length; i += 10) ln.push(ws.slice(i, i + 10).join('')); ln.slice(0, 2).forEach((l, i) => c.fillText(l, w / 2, h - 58 + i * 28));
-        tex.needsUpdate = true;
-      },
-    };
-  }
-
   // ==== 木戸（外） ===========================================================================
   {
     const FZ = BACK_Z + 0.04;
+    if (!PH) {
     const ext = texMat(SUGI, 3, 2, 0x3e2e22, 0.8);
     for (const sx of [-1, 1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(WALL_X - 0.75 + 1.5, 5.2), ext); p.position.set(sx * (WALL_X + 0.75 + 1.5) / 2, HALL_Y + 2.6, FZ); scene.add(p); }
     { const p = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 5.2 - 2.15), ext); p.position.set(0, HALL_Y + 2.15 + (5.2 - 2.15) / 2, FZ); scene.add(p); }
@@ -446,6 +423,8 @@ export async function buildHall(ctx) {
     const roofM = new THREE.MeshStandardMaterial({ color: 0x1c1d22, roughness: 0.6, metalness: 0.2 });
     const roof = new THREE.Mesh(new THREE.BoxGeometry(2 * WALL_X + 3, 0.06, 1.3), roofM); roof.position.set(0, HALL_Y + 2.55, FZ + 0.6); roof.rotation.x = 0.28; scene.add(roof);
     for (let x = -WALL_X - 1.4; x <= WALL_X + 1.4; x += 0.22) box(0.03, 0.03, 1.32, roofM, x, HALL_Y + 2.59, FZ + 0.6).rotation.x = 0.28;
+    }
+    out.noren = []; if (!PH) {
     // のれん（藍・三枚。字は白で Qualia/rakugo）
     const noren = canvasTex(512, 384, (g, w, h) => {
       g.fillStyle = '#1b2a44'; g.fillRect(0, 0, w, h);
@@ -455,7 +434,6 @@ export async function buildHall(ctx) {
     });
     out.norenTex = noren;
     const nm = new THREE.MeshStandardMaterial({ map: noren, roughness: 0.95, side: THREE.DoubleSide });
-    out.noren = [];
     for (let i = 0; i < 3; i++) {
       const g = new THREE.PlaneGeometry(0.5, 1.0, 1, 8); const uv = g.attributes.uv; for (let j = 0; j < uv.count; j++) uv.setX(j, (uv.getX(j) + i) / 3);
       const p = new THREE.Mesh(g, nm); p.position.set((i - 1) * 0.505, HALL_Y + 2.12 - 0.5, FZ + 0.12); p.visible = false; /* 2026-11-27 本人「碧ののれんは削除」 */ scene.add(p); out.noren.push(p);
@@ -480,12 +458,14 @@ export async function buildHall(ctx) {
       /* 2026-11-27 演目は券売機で選ぶ（まねきは看板として見せるだけ） */
     });
     /* まねきの桟も外した（2026-11-27） */
+    }
     // 提灯（庇の下に一列）と、まねきを照らす灯
-    for (let i = 0; i < 8; i++) { const x = (i - 3.5) * 1.15; if (Math.abs(x) < 0.9 || Math.abs(x - 1.62) < 0.7) continue; /* 2026-11-27 券売機の真上の提灯が画にかぶった → 外す */ chochin(x, HALL_Y + 2.1, FZ + 0.85, 1.25, i % 2 ? '#7a1e1e' : '#1e1e1e', rnd(i + 300), 0.95); }
+    if (!PH) for (let i = 0; i < 8; i++) { const x = (i - 3.5) * 1.15; if (Math.abs(x) < 0.9 || Math.abs(x - 1.62) < 0.7) continue; /* 2026-11-27 券売機の真上の提灯が画にかぶった → 外す */ chochin(x, HALL_Y + 2.1, FZ + 0.85, 1.25, i % 2 ? '#7a1e1e' : '#1e1e1e', rnd(i + 300), 0.95); }
     const lp = new THREE.PointLight(0xffc98a, 2.2, 9, 2); lp.position.set(0, HALL_Y + 1.9, FZ + 1.6); scene.add(lp); out.flickerLights.push([lp, 0.05]);
     const sp = new THREE.SpotLight(0xffe0b0, 3.0, 0, THREE.MathUtils.degToRad(30), 0.7, 0); sp.position.set(0, HALL_Y + 1.2, FZ + 4.2); sp.target.position.set(0, HALL_Y + 3.6, FZ); scene.add(sp, sp.target);
     out.kidoLights = [lp, sp];
     { const al = new THREE.PointLight(0xffc28a, 2.4, 9, 2); al.position.set(0, HALL_Y + 2.1, FZ - 1.6); scene.add(al); out.kidoLights.push(al); }   /* 2026-11-27 木戸の奥の通路が暗すぎて奥行きが読めなかった → 通路の天井に弱い灯 */
+    if (!PH) {
     // 通り（石畳ふうの暗い地面）と夜空
     const road = canvasTex(512, 512, (g, w, h) => {
       g.fillStyle = '#1d1c1e'; g.fillRect(0, 0, w, h);
@@ -499,6 +479,7 @@ export async function buildHall(ctx) {
     const sky = canvasTex(16, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#05070f'); gr.addColorStop(0.7, '#0b1022'); gr.addColorStop(1, '#141a2c'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
     const sk = new THREE.Mesh(new THREE.SphereGeometry(40, 24, 12), new THREE.MeshBasicMaterial({ map: sky, side: THREE.BackSide, fog: false, depthWrite: false }));
     sk.position.set(0, 0, FZ + 6); scene.add(sk); out.sky = sk;
+    }
     // ---- 券売機（2026-11-27 本人「ボタンはデジタル上でなく、昔ながらの券売機で、演目を選ぶようなデザインに」）
     // 木戸の上手脇に立つ、木の箱に真鍮の押しボタンが並んだ古い切符の機械（特定の製品・寄席の意匠は写さない自作）。
     // ボタンを押すと沈み、下の口から演目名を刷った紙の切符が出る → 木戸のもぎりで半券をもぎって客席へ。
@@ -514,7 +495,7 @@ export async function buildHall(ctx) {
       for (const sx of [-1, 1]) box(0.03, KH, 0.03, brass, sx * (KW / 2 + 0.005), KH / 2 + 0.1, KD / 2 + 0.005, kb);   // 角の真鍮
       // 頭の看板（灯の入る擦りガラスに墨の字）
       const GO = '"Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif';
-      const signTex = canvasTex(512, 160, (g, w, h) => { g.fillStyle = '#16181a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#8a8e90'; g.lineWidth = 3; g.strokeRect(3, 3, w - 6, h - 6);
+      const signTex = PH ? null : canvasTex(512, 160, (g, w, h) => { g.fillStyle = '#16181a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#8a8e90'; g.lineWidth = 3; g.strokeRect(3, 3, w - 6, h - 6);
         g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#e9ecee'; g.font = `700 64px ${GO}`; g.fillText('入場券', 22, h * 0.36);
         g.font = `500 22px ${GO}`; g.fillStyle = '#aeb4b8'; g.fillText('ご希望の演目を押してください', 24, h * 0.8);
         g.fillStyle = '#080404'; g.fillRect(268, 22, 222, 70); g.strokeStyle = '#555'; g.lineWidth = 2; g.strokeRect(268, 22, 222, 70);
@@ -522,18 +503,19 @@ export async function buildHall(ctx) {
       const signM = new THREE.MeshStandardMaterial({ map: signTex, emissive: 0xffd9a0, emissiveMap: signTex, emissiveIntensity: 0.7, roughness: 0.6 });
       const sign = new THREE.Mesh(new THREE.PlaneGeometry(KW - 0.1, 0.25), signM); sign.position.set(0, KH - 0.08, KD / 2 + 0.004); kb.add(sign);
       // 押しボタンの盤（八席は二列×四段、九席は三列×三段）。札に演目名、下に真鍮の輪と象牙色の釦
-      const panelTex = canvasTex(256, 512, (g, w, h) => { g.fillStyle = '#2a1712'; g.fillRect(0, 0, w, h); g.globalAlpha = 0.18; for (let y = 0; y < h; y += 2) { g.fillStyle = rnd(y + 801) > 0.5 ? '#000' : '#6a3a28'; g.fillRect(0, y, w, 1); } g.globalAlpha = 1; });
+      const panelTex = PH ? null : canvasTex(256, 512, (g, w, h) => { g.fillStyle = '#2a1712'; g.fillRect(0, 0, w, h); g.globalAlpha = 0.18; for (let y = 0; y < h; y += 2) { g.fillStyle = rnd(y + 801) > 0.5 ? '#000' : '#6a3a28'; g.fillRect(0, y, w, 1); } g.globalAlpha = 1; });
       const panel = new THREE.Mesh(new THREE.PlaneGeometry(KW - 0.12, 0.98), new THREE.MeshStandardMaterial({ map: panelTex, roughness: 0.55 })); panel.position.set(0, 0.98, KD / 2 + 0.003); kb.add(panel);
       const capGeo = new THREE.CylinderGeometry(0.036, 0.04, 0.05, 28), ringGeo = new THREE.TorusGeometry(0.046, 0.01, 10, 32);
       out.kbButtons = {};
       ENM.forEach((e, i) => {
         const C3 = ENM.length > 8, ST = 0.235;   /* 2026-12-01 九席：三列×三段にそろえる */
         const col = C3 ? i % 3 : i % 2, row = Math.floor(i / (C3 ? 3 : 2)), cx = C3 ? (col - 1) * 0.245 : (col ? 1 : -1) * 0.185, cy = 1.36 - row * ST;
-        const lt = canvasTex(512, C3 ? 250 : 192, (g, w, h) => { g.scale(2, 2); w = 256; h = C3 ? 125 : 96;   /* 2026-12-09 券売機の印字：白地・ゴシック・番号の黒帯 */
+        const ltf = () => canvasTex(512, C3 ? 250 : 192, (g, w, h) => { g.scale(2, 2); w = 256; h = C3 ? 125 : 96;   /* 2026-12-09 券売機の印字：白地・ゴシック・番号の黒帯 */
           g.fillStyle = '#f4f2ea'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2a2a2a'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, w - 3, h - 3);
           const nf = C3 ? 46 : 32; g.fillStyle = '#17181a'; g.fillRect(0, 0, w, nf + 8); g.fillStyle = '#f4f2ea'; g.font = `700 ${nf}px ${GO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e.no.replace(/ /g, ''), w / 2, (nf + 8) / 2 + 1);
           g.fillStyle = '#101010'; let fs = C3 ? 46 : 38; const ty = nf + 8 + (h - nf - 8) / 2; g.font = `900 ${fs}px ${GO}`; while (g.measureText(e.t).width > w - 20 && fs > 22) { fs -= 2; g.font = `900 ${fs}px ${GO}`; } g.fillText(e.t, w / 2, ty); });
-        const lab = new THREE.Mesh(new THREE.PlaneGeometry(C3 ? 0.235 : 0.34, C3 ? 0.108 : 0.1), new THREE.MeshStandardMaterial({ map: lt, roughness: 0.85, emissive: 0xffe2b0, emissiveMap: lt, emissiveIntensity: 0.12 }));
+        const lt = PH ? null : ltf(), lab = new THREE.Mesh(new THREE.PlaneGeometry(C3 ? 0.235 : 0.34, C3 ? 0.108 : 0.1), new THREE.MeshStandardMaterial({ map: lt, roughness: 0.85, emissive: 0xffe2b0, emissiveMap: lt, emissiveIntensity: 0.12 }));
+        lab.userData.draw = () => { const t = ltf(); lab.material.map = lab.material.emissiveMap = t; lab.material.needsUpdate = true; };
         lab.position.set(cx, cy + (C3 ? 0.003 : 0), KD / 2 + 0.006); kb.add(lab);
         const ring = new THREE.Mesh(ringGeo, brass); ring.position.set(cx, cy - 0.11, KD / 2 + 0.006); kb.add(ring);
         const capM = new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.35, emissive: 0xff9a40, emissiveIntensity: 0.18 });
@@ -556,14 +538,18 @@ export async function buildHall(ctx) {
         g.fillStyle = '#8a2216'; g.font = '400 22px "Klee One", serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('木戸札　' + e.no, 22, 34);
         g.fillStyle = '#100c0a'; g.font = `400 56px ${YF}, PottaOne, serif`; g.fillText(e.title, 22, 98);
         g.save(); g.translate(w * 0.86, h / 2); g.fillStyle = '#5a2216'; g.font = '400 26px "Klee One", serif'; g.textAlign = 'center'; g.fillText('半券', 0, -16); g.fillText('入場', 0, 22); g.restore(); tkTex.needsUpdate = true; };
-      const tkM = new THREE.MeshStandardMaterial({ map: tkTex, roughness: 0.9, side: THREE.DoubleSide, emissive: 0xffe6c0, emissiveMap: tkTex, emissiveIntensity: 0.25 });
+      const tkM = new THREE.MeshStandardMaterial({ map: tkTex, roughness: 0.9, side: THREE.DoubleSide, emissive: 0xffe6c0, emissiveMap: tkTex, emissiveIntensity: PH ? 0.42 : 0.25 });
       const ticket = new THREE.Mesh(new THREE.PlaneGeometry(0.29, 0.12), tkM); ticket.visible = false; kb.add(ticket);
+      if (!PH) {
       // もぎり（木戸の内側の小さな台。もいだ半券が箱にたまる）
       const mg = new THREE.Group(); mg.position.set(-0.95, HALL_Y, BACK_Z - 0.55); scene.add(mg);
       box(0.7, 0.72, 0.42, texMat(OLD, 1, 1, 0x6a4a30, 0.6), 0, 0.36, 0, mg);
       box(0.24, 0.07, 0.16, darkWood, 0.12, 0.755, 0, mg);
       const stubs = []; for (let i = 0; i < 9; i++) { const s = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 0.11), tkM); s.rotation.x = -Math.PI / 2 + 0.1; s.rotation.z = rnd(i + 70) * 3; s.position.set(0.12 + (rnd(i + 71) - 0.5) * 0.12, 0.792 + i * 0.002, (rnd(i + 72) - 0.5) * 0.08); mg.add(s); stubs.push(s); }
       chochin(-0.95, HALL_Y + 1.85, BACK_Z - 0.55, 0.7, '#7a1e1e', rnd(333), 0.7);
+      }
+      out.kbLabels = [];   // 写実の場：箱・看板・札は画のほうにある。釦・切符・押す当たりだけを残す（演目が画と違うときは札を 3D で出す）
+      if (PH) { const keep = new Set([ticket, ...out.boardHits, ...Object.values(out.kbButtons).map(b => b.cap)]); for (const o of [...kb.children]) if (!keep.has(o)) { if (o.geometry.type === 'PlaneGeometry' && o !== sign && o !== panel) out.kbLabels.push(o); kb.remove(o); } }
       out.kenbaiki = {
         group: kb,
         press(slug, now) { const b = out.kbButtons[slug]; if (!b) return; b.t = now; drawTicket(b); ticket.visible = true; ticket.userData.t0 = now; },
@@ -588,9 +574,9 @@ export async function buildHall(ctx) {
       vertexShader: `attribute vec4 seed; uniform float uT; uniform float uScale; varying float vA;
         void main(){ vec3 p = position; float ph = seed.x, sp = seed.y;
           p.x += sin(uT * 0.06 * sp + ph) * 0.25; p.y += sin(uT * 0.05 * sp + ph * 1.3) * 0.18; p.z += cos(uT * 0.05 * sp + ph) * 0.2;
-          vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_PointSize = (0.006 + 0.004 * seed.w) * uScale / -mv.z;
+          vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_PointSize = (0.006 + 0.004 * seed.w) * ${PH ? '1.7' : '1.0'} * uScale / -mv.z;
           vA = 0.10 + 0.06 * sin(uT * 0.7 + ph); gl_Position = projectionMatrix * mv; }`,
-      fragmentShader: `varying float vA; void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vec3(1.1, 1.0, 0.85) * smoothstep(0.5, 0.0, r) * vA, 1.0); }`,
+      fragmentShader: `varying float vA; void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vec3(1.1, 1.0, 0.85) * ${PH ? 'vec3(0.42, 0.32, 0.20)' : '1.0'} * smoothstep(0.5, 0.0, r) * vA, 1.0); }`,
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     out.particles = new THREE.Points(g, mat); out.particles.frustumCulled = false; scene.add(out.particles);
   }
@@ -598,7 +584,7 @@ export async function buildHall(ctx) {
   out.house = k => { out.hemi.intensity = out.hemi.userData.k0 * (0.55 + 0.9 * k); for (const [p] of out.flickerLights) { if (p.userData.base === undefined) p.userData.base = p.intensity; } };
   out.stage = k => { for (const l of out.stageLights) l.intensity = l.userData.k0 * k; };
   // 2026-11-24 本人の参考画像「奥の行灯や提灯は大きくぼけた光」：高座の左右の奥に、ぼけた灯の玉（縁が少し明るい丸）。加算で描くだけで光源は足さない（重さはほぼ変えない）
-  {
+  if (!PH) {
     const orbTex = canvasTex(128, 128, (g, w, h) => { const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); r.addColorStop(0, 'rgba(255,196,120,.30)'); r.addColorStop(0.6, 'rgba(255,184,110,.30)'); r.addColorStop(0.8, 'rgba(255,196,128,.16)'); r.addColorStop(1, 'rgba(255,170,90,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
     const om = new THREE.SpriteMaterial({ map: orbTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0.14 });   /* 2026-11-27 埃に見えた → 薄く */
     const P = [[-2.45, 2.35, -0.95, 0.5], [-3.0, 1.75, -0.9, 0.38], [2.5, 2.3, -0.95, 0.48], [3.05, 1.65, -0.9, 0.4], [-4.6, 2.7, -0.8, 0.6], [4.6, 2.65, -0.8, 0.6]];
@@ -611,8 +597,8 @@ export async function buildHall(ctx) {
 // ==== 噺に重ねる Qualia の層（演目ごと。噺のじゃまをしない・模式であることを札に書く） ========
 // level：0〜1（まくらは 0、本題で薄く、その層に触れる台詞で少し上がる）
 export function buildQualia(ctx, H, slug) {
-  const { THREE, scene, rnd } = ctx;
-  const Z = H.fusumaZ + 0.02, FW = H.fusumaW, FH = H.fusumaH;
+  const { THREE, scene, rnd } = ctx, KQ = ctx.photo ? ({ hachi: 1.9, kumo: 1.5, keyaki: 1.7, ga: 1.5, shashin: 1.5 }[slug] || 1) : 1, UP = ctx.photo ? 0.014 : 0;
+  const Z = H.fusumaZ + (ctx.photo ? 0.03 : 0.02), FW = H.fusumaW, FH = H.fusumaH;
   const grp = new THREE.Group(); scene.add(grp);
   const add = (THREE_obj) => { grp.add(THREE_obj); return THREE_obj; };
   const uni = { uT: { value: 0 }, uL: { value: 0 } };
@@ -621,100 +607,134 @@ export function buildQualia(ctx, H, slug) {
   const fusumaPlane = frag => { const m = new THREE.ShaderMaterial({ uniforms: uni, ...addBlend,
       vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`, fragmentShader: frag });
     const p = new THREE.Mesh(new THREE.PlaneGeometry(FW, FH), m); p.position.set(0, FH / 2, Z); return add(p); };
+  // 九席の層。どれも「実際に起きていること」を、襖に映る淡い光・舞うほこり・煙のように、形のそろわない姿で見せる（同じ図形を敷きつめない）
+  // 席と画面の向きで、碧にも、めくりにも隠れない襖の空いた所へ寄せる（横・縦の中心と、大きさ）。もとの置き場＝中の席の左上
+  const AN = Object.assign({ pnaka: [-0.80, 0.34, 1], psajiki: [0.05, 0.34, 0.95], pmae: [1.50, 0.36, 0.56], snaka: [0.86, 0.47, 0.60], smae: [-0.66, 0.36, 0.47], ssajiki: [0.48, 0.38, 0.80] }, {
+    keyaki: { psajiki: [0.05, 0.34, 1], pmae: [1.56, 0.094, 0.80], snaka: [0.83, 0.569, 0.62], smae: [-0.61, 0.054, 0.62], ssajiki: [0.48, 0.094, 0.80] },
+    inu: { snaka: [0.87, 0.58, 0.50] }, hae: { snaka: [0.92, 0.55, 0.55] },
+    ga: { psajiki: [0.55, 0.34, 1], pmae: [1.385, 0.36, -0.45, 0.56], snaka: [0.67, 0.45, -0.50, 0.60], smae: [-0.55, 0.36, 0.40, 0.50], ssajiki: [0.675, 0.38, 0.75] },
+    hoshi: { psajiki: [0.05, 0.34, 1], pmae: [1.41, 0.40, 0.70], snaka: [0.64, 0.468, 0.80], smae: [-0.76, 0.40, 0.70], ssajiki: [0.50, 0.42, 0.90] } }[slug]);
+  uni.uR = { value: 0 }; uni.uF = { value: 1 }; uni.uAn = { value: new THREE.Vector4(-0.80, 0.34, 1, 1) }; const anc = new THREE.Group(); grp.add(anc); let SK = '', NX = 'pnaka', F = 1, TT = 0;
+  const yose = k => { const [x, y, sx, sy = Math.abs(sx)] = AN[SK = k] || AN.pnaka; uni.uAn.value.set(x, y, sx, sy); anc.scale.set(sx, sy, sy); anc.position.set(x + 0.80 * sx, FH / 2 + y - sy * (FH / 2 + 0.34), Z * (1 - sy)); };
+  grp.userData.put = (seat, tate) => { NX = (tate ? 's' : 'p') + (seat || 'naka'); };
+  const koshi = (t, L) => { const d = Math.min(0.1, Math.max(0, t - TT)); TT = t; if (NX !== SK) { F -= d * 6; if (!SK || d === 0 || F <= 0 || L < 0.02) { F = SK && d ? 0 : 1; yose(NX); } } else F = Math.min(1, F + d * 2.5); uni.uF.value = F * F * (3 - 2 * F); uni.uR.value = L; };   // 席を替えると、いちど消えて、新しい場所に浮かぶ
+  update = koshi;
+  const HEAD = `uniform float uT, uL, uR, uF; uniform vec4 uAn; varying vec2 vUv; vec2 P0(){ return ((vUv - 0.5) * vec2(${FW.toFixed(3)}, ${FH.toFixed(3)}) - uAn.xy) / uAn.zw + vec2(-0.80, 0.34); }
+      float h1(float n){ return fract(sin(n * 127.1 + 3.7) * 43758.5453); }
+      float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y); }
+      float fb(vec2 p){ return 0.55 * ns(p) + 0.30 * ns(p * 2.1 + 7.0) + 0.15 * ns(p * 4.3 + 19.0); }`;
   if (slug === 'hachi') {
-    // 蜂の目：花びらの「紫外の模様」を、人に見える紫に置きかえて襖に浮かべる（花の中心へ向かう濃い帯＝蜜標の模式）。六角の粒は複眼の模式
-    fusumaPlane(`uniform float uT, uL; varying vec2 vUv;
-      vec2 hexc(vec2 p){ vec2 r = vec2(1.0, 1.732); vec2 h = r * 0.5; vec2 a = mod(p, r) - h; vec2 b = mod(p - h, r) - h; return dot(a,a) < dot(b,b) ? a : b; }
-      void main(){ vec2 p = (vUv - vec2(0.5, 0.56)) * vec2(1.95, 1.0) * 2.2; float r = length(p), a = atan(p.y, p.x);
-        float petal = smoothstep(0.02, -0.02, r - (0.62 + 0.22 * cos(a * 5.0)));
-        float guide = smoothstep(0.55, 0.12, r) * (0.55 + 0.45 * smoothstep(0.2, 0.9, cos(a * 5.0))) ;
-        float rays = pow(abs(cos(a * 5.0 * 2.0)), 18.0) * smoothstep(0.62, 0.15, r);
-        vec2 hc = hexc(vUv * vec2(60.0, 30.0)); float edge = smoothstep(0.40, 0.48, length(hc) * 1.0);
-        vec3 c = vec3(0.55, 0.38, 0.95) * (guide * 0.9 + rays * 0.6) * petal + vec3(0.85, 0.80, 0.55) * petal * 0.12;
-        c *= 1.0 - 0.35 * edge;
-        c *= 1.0 - 0.75 * smoothstep(0.30, 0.05, abs(vUv.x - 0.5)) * smoothstep(0.25, 0.55, vUv.y);   // 碧の後ろは薄く（輪郭と重ねない）
-        float br = 0.85 + 0.15 * sin(uT * 0.6);
-        gl_FragColor = vec4(c * uL * 0.55 * br, 1.0); }`);
+    // 蜂の目：はじめは、ただの黄色い花。噺が紫外に触れると、花びらの先は紫外をはね返して明るく、蜜のある中ほどは吸って暗い、という看板が浮かぶ（紫外を紫に置きかえた）。細かい形は、やわらかくぼける
+    fusumaPlane(`${HEAD}
+      vec2 hana(vec2 p, float sd, float bl){ float R = length(p); if (R > 1.35) return vec2(0.0); p += (vec2(ns(p * 2.2 + sd), ns(p * 2.2 + sd + 9.0)) - 0.5) * 0.15; float al = 0.0, tw = sd + 0.03 * sin(uT * 0.45 + sd);
+        for (int i = 0; i < 5; i++) { float m = float(i), th = (m + (h1(m + sd) - 0.5) * 0.36) * 1.25664 + tw, L = 0.90 + 0.26 * h1(m * 3.0 + sd), w = 0.60 + 0.17 * h1(m * 5.0 + sd); vec2 q = vec2(cos(th) * p.x + sin(th) * p.y, cos(th) * p.y - sin(th) * p.x); float s = q.x / L; if (s < -0.1 || s > 1.4) continue;
+          q.y += 0.12 * (h1(m * 7.0 + sd) - 0.5) * s * s; float c = clamp(s, 0.0, 1.0), W = w * pow(c, 0.70) * sqrt(max(0.0, 1.0 - pow(c, 4.4))) * 1.06, d = abs(q.y) - W, e = smoothstep(bl, -bl, d) * smoothstep(0.0, 0.14, s) * smoothstep(1.0 + bl, 1.0 - bl, s);
+          float b = (0.74 + 0.30 * h1(m + sd + 4.0)) * (1.0 - 0.30 * q.y * q.y / (w * w)) * (0.62 + 0.70 * ns(vec2(q.y / max(W, 0.06) * 4.2 + m * 9.0, s * 1.4))) * mix(0.72, 1.06, c); al = mix(al * (1.0 - 0.42 * smoothstep(bl + 0.13, -0.02, d) * smoothstep(0.0, 0.2, s)), b, e); }
+        float g = smoothstep(0.70, 0.26, R + 0.34 * (ns(vec2(atan(p.y, p.x) * 5.0 + sd, R * 1.3)) - 0.5) + 0.10 * (ns(vec2(atan(p.y, p.x) * 13.0, sd)) - 0.5)); return vec2(al, g); }
+      void main(){ vec2 p = P0(); float uv = smoothstep(0.42, 0.74, uR); vec3 c = vec3(0.0);
+        vec2 a = hana((p - vec2(-0.76, 0.33)) / 0.52, 1.35, 0.075), b = hana((p - vec2(0.80, 0.66)) / 0.25, 4.10, 0.20);
+        vec3 V = mix(vec3(0.50, 0.40, 1.0), vec3(0.78, 0.56, 1.0), smoothstep(0.1, 0.6, length(p - vec2(-0.76, 0.33)))); c += mix(vec3(1.0, 0.80, 0.34) * a.x * 0.50, V * a.x * (1.0 - 0.95 * a.y), uv); c += 0.55 * mix(vec3(1.0, 0.80, 0.34) * b.x * 0.50, vec3(0.64, 0.50, 1.0) * b.x * (1.0 - 0.90 * b.y), uv);
+        gl_FragColor = vec4(c * smoothstep(0.0, 0.8, uR) * 0.40 * (0.80 + 0.40 * fb(p * vec2(9.0, 6.0))) * uF, 1.0); }`);
   } else if (slug === 'kumo') {
-    // 蜘蛛の網：襖に丸い網（縦糸と横糸）。揺れが中心へ伝わる様子を、糸の明るさの波で見せる
-    const pts = [], ph = [];
-    const cx = 0, cy = FH * 0.58, R = Math.min(FW, FH) * 0.46, NR = 22;
-    for (let i = 0; i < NR; i++) { const a = i / NR * Math.PI * 2; pts.push(cx, cy, Z, cx + Math.cos(a) * R, cy + Math.sin(a) * R * 0.92, Z); ph.push(0, 1); }
-    let pv = null;
-    for (let k = 0; k <= 360 * 9; k += 6) { const a = k / 180 * Math.PI, r = R * (0.12 + 0.88 * k / (360 * 9)); const p = [cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.92, Z, r / R];
-      if (pv) { pts.push(pv[0], pv[1], pv[2], p[0], p[1], p[2]); ph.push(pv[3], p[3]); } pv = p; }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); g.setAttribute('rr', new THREE.Float32BufferAttribute(ph, 1));
-    const m = new THREE.ShaderMaterial({ uniforms: uni, ...addBlend,
-      vertexShader: `attribute float rr; varying float vR; void main(){ vR = rr; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-      fragmentShader: `uniform float uT, uL; varying float vR; void main(){ float w = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(18.0 * vR + uT * 3.2), 6.0); gl_FragColor = vec4(vec3(0.85, 0.88, 0.95) * w * uL * 0.75, 1.0); }` });
-    add(new THREE.LineSegments(g, m));
+    // 蜘蛛の留守番：軒先の丸い網。糸の張り方も間も一本ずつちがい、ところどころ切れている。どこかに虫がかかると、その糸の揺れが、まん中へ届く
+    fusumaPlane(`${HEAD}
+      const float N = 25.0; float jt(float i){ return 0.62 * (h1(mod(i, N) + 11.0) - 0.5); } float of(float i){ return floor(i / N) + mod(i, N) / N + 0.8 * h1(mod(i, N) + 41.0); }
+      void main(){ vec2 p = P0(), q = p - vec2(-0.80, 0.36); float px = 0.5 * (fwidth(p.x) + fwidth(p.y)), n = floor(uT / 4.6), ta = fract(uT / 4.6) * 4.6, an = h1(n + 3.0) * 6.28318, r0 = 0.24 + 0.22 * h1(n + 5.0);
+        vec2 dv = vec2(cos(an), sin(an)); float al = dot(q, dv), ac = dot(q, vec2(-dv.y, dv.x)), yu = exp(-ac * ac / 0.0036) * smoothstep(-0.02, 0.06, al) * smoothstep(r0 + 0.10, r0, al) * exp(-ta * 1.5); q += vec2(-dv.y, dv.x) * yu * 0.007 * sin(uT * 31.0);
+        q += (vec2(ns(p * 4.0), ns(p * 4.0 + 5.0)) - 0.5) * 0.022; float r = length(q), a = atan(q.y, q.x) + 3.14159, k = a / 6.28318 * N, b = floor(k); if (k < b + jt(b)) b -= 1.0; else if (k > b + 1.0 + jt(b + 1.0)) b += 1.0;
+        float ka = b + jt(b), kb = b + 1.0 + jt(b + 1.0), h = (kb - ka) / N * 6.28318, u = clamp((k - ka) / (kb - ka), 0.0, 1.0), Rm = 0.40 + 0.20 * ns(vec2(cos(a), sin(a)) * 1.4 + 3.0), Rf = mix(h1(mod(b, N) + 61.0), h1(mod(b + 1.0, N) + 61.0), u) * 0.13 + Rm + 0.05;
+        float re = r * cos((u - 0.5) * h) / cos(0.5 * h) + 0.05 * r * u * (1.0 - u), near = u < 0.5 ? b : b + 1.0, ank = step(0.72, h1(mod(near, N) + 71.0)), dr = r * min(sin(u * h), sin((1.0 - u) * h)), o = 0.0;
+        #define LN(d, w) (smoothstep(px * 1.35 + w, w * 0.4, d) * clamp((w * 2.0 + 0.0007) / px, 0.30, 1.0))
+        o = LN(dr, 0.0007) * smoothstep(Rf + 0.004, Rf - 0.004, r); o = max(o, LN(dr, 0.0007) * ank * smoothstep(1.15, 0.9, r)); o = max(o, LN(abs(re - Rf), 0.0008) * step(0.10, h1(mod(b, N) + 81.0)));
+        float f = re / mix(0.021, 0.030, smoothstep(0.1, 0.5, re)) - mix(of(b), of(b + 1.0), u), j = floor(f), dc = abs(fract(f) - 0.5) * 0.026, nai = step(0.06 + 0.30 * smoothstep(0.55, 1.0, re / Rm), h2(vec2(mod(b, N), j)));
+        o = max(o, 0.85 * LN(dc, 0.0005) * nai * smoothstep(0.075, 0.095, re) * step(re, Rm)); o = max(o, 0.8 * LN(abs(fract(re / 0.0085 - u * 0.5) - 0.5) * 0.0085, 0.0004) * step(re, 0.036));
+        float hi = 0.30 + 1.25 * pow(ns(p * vec2(9.0, 7.0) + vec2(uT * 0.05, 3.0)), 2.4), ry = r0 * (1.0 - smoothstep(0.0, 0.9, ta)), nm = exp(-ac * ac / 0.0016) * exp(-pow((al - ry) / 0.055, 2.0)) * smoothstep(1.5, 0.7, ta) + 0.5 * exp(-r * r / 0.004) * smoothstep(0.7, 1.0, ta) * exp(-(ta - 0.9) * 1.4);
+        gl_FragColor = vec4((vec3(0.92, 0.89, 0.82) * hi + vec3(1.0, 0.86, 0.60) * nm * 3.0) * o * uR * mix(0.78, 0.50, smoothstep(0.55, 0.95, uAn.w)) * uF, 1.0); }`);
   } else if (slug === 'keyaki') {
-    // 欅：空気の粒（二酸化炭素の模式）が、襖に描いた枝へ吸い寄せられ、幹が少しずつ満ちる
-    const c = document.createElement('canvas'); c.width = 512; c.height = 1024; const g = c.getContext('2d');
-    g.strokeStyle = '#fff'; g.lineCap = 'round';
-    const br = (x, y, a, l, w, d) => { if (d > 8 || l < 6) return; const x2 = x + Math.cos(a) * l, y2 = y - Math.sin(a) * l; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke();
-      br(x2, y2, a + 0.32 + rnd(d * 7 + x) * 0.25, l * 0.76, w * 0.68, d + 1); br(x2, y2, a - 0.30 - rnd(d * 5 + y) * 0.25, l * 0.74, w * 0.68, d + 1); };
-    br(256, 1010, Math.PI / 2, 300, 34, 0);
-    const t = new THREE.CanvasTexture(c);
-    const m = new THREE.ShaderMaterial({ uniforms: { ...uni, uMap: { value: t } }, ...addBlend,
-      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-      fragmentShader: `uniform float uT, uL; uniform sampler2D uMap; varying vec2 vUv; void main(){ float a = texture2D(uMap, vUv).r; float fill = smoothstep(0.0, 1.0, (1.0 - vUv.y) * 1.4 - 0.15 + 0.25 * sin(uT * 0.2)); gl_FragColor = vec4(vec3(0.55, 0.85, 0.62) * a * (0.35 + 0.65 * fill) * uL * 0.6, 1.0); }` });
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(FH * 0.5, FH), m); p.position.set(0, FH / 2, Z); add(p);
-    const N = 160, pos = new Float32Array(N * 3), sd = new Float32Array(N);
-    for (let i = 0; i < N; i++) { pos[i * 3] = (rnd(i + 701) - 0.5) * 5; pos[i * 3 + 1] = 0.4 + rnd(i + 703) * 2.6; pos[i * 3 + 2] = Z + 0.2 + rnd(i + 705) * 2.0; sd[i] = rnd(i + 707); }
-    const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); pg.setAttribute('sd', new THREE.BufferAttribute(sd, 1));
-    const pm = new THREE.ShaderMaterial({ uniforms: { ...uni, uZ: { value: Z }, uH: { value: FH } }, ...addBlend,
-      vertexShader: `attribute float sd; uniform float uT, uL, uZ, uH; varying float vA; void main(){ float k = fract(uT * 0.04 + sd); vec3 tgt = vec3((sd - 0.5) * 0.9, uH * (0.45 + 0.5 * sd), uZ); vec3 p = mix(position, tgt, k * k);
-        vA = uL * sin(k * 3.1416) * 0.6; vec4 mv = modelViewMatrix * vec4(p,1.0); gl_PointSize = 5.0 * 3.0 / -mv.z; gl_Position = projectionMatrix * mv; }`,
-      fragmentShader: `varying float vA; void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vec3(0.75, 0.95, 0.85) * smoothstep(0.5, 0.0, r) * vA, 1.0); }` });
-    const pts = new THREE.Points(pg, pm); pts.frustumCulled = false; add(pts);
-  } else if (slug === 'mimizu' || slug === 'inu') {
-    // みみず：床を伝わる震えの輪（高座から客席へ）／犬：床に残る匂いの足跡（新しいほど濃い・二手に分かれる）
-    const mimi = slug === 'mimizu';
-    const m = new THREE.ShaderMaterial({ uniforms: uni, ...addBlend,
-      vertexShader: `varying vec3 vP; void main(){ vP = (modelMatrix * vec4(position,1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP,1.0); }`,
-      fragmentShader: mimi ? `uniform float uT, uL; varying vec3 vP; void main(){ float r = length(vP.xz - vec2(0.0, 0.0)); float w = 0.0;
-          for (int i = 0; i < 3; i++) { float rr = mod(uT * 1.1 + float(i) * 2.6, 8.0); w += exp(-pow((r - rr) * 5.0, 2.0)) * (1.0 - rr / 8.0); }
-          gl_FragColor = vec4(vec3(0.95, 0.75, 0.55) * w * uL * 0.45, 1.0); }`
-        : `uniform float uT, uL; varying vec3 vP; float fp(vec2 p, vec2 c, float a){ vec2 d = p - c; float ca = cos(a), sa = sin(a); d = vec2(ca*d.x - sa*d.y, sa*d.x + ca*d.y); return smoothstep(1.0, 0.6, length(d / vec2(0.06, 0.10))); }
-          void main(){ float w = 0.0; vec2 p = vP.xz;
-            for (int i = 0; i < 14; i++) { float z = 8.0 - float(i) * 0.42; float side = mod(float(i), 2.0) < 1.0 ? -0.12 : 0.12;
-              float br = float(i) > 7.0 ? (float(i) - 7.0) * 0.32 : 0.0; float age = float(i) / 14.0;
-              w += fp(p, vec2(side + br, z), 0.0) * (0.25 + 0.75 * age); w += fp(p, vec2(side - br, z - 0.2), 0.0) * (0.15 + 0.4 * age) * step(7.5, float(i)); }
-            gl_FragColor = vec4(vec3(1.0, 0.72, 0.38) * w * uL * (0.6 + 0.15 * sin(uT * 1.3)), 1.0); }` });
-    const fl = new THREE.Mesh(new THREE.PlaneGeometry(10.8, mimi ? 12 : 7), m); fl.rotation.x = -Math.PI / 2;
-    fl.position.set(0, (mimi ? 0.004 : H.HALL_Y + 0.004), mimi ? 3 : 5.2); add(fl);
-    if (mimi) { const f2 = fl.clone(); f2.position.set(0, H.HALL_Y + 0.004, 5); add(f2); }
+    // 欅の目方：空気の粒（二酸化炭素の模式）が葉へ吸い寄せられ、枝から幹へ、木が少しずつ満ちる。欅らしく、低い所から箒のように分かれる
+    const CW = 1000, CH = 900, c = document.createElement('canvas'); c.width = CW; c.height = CH; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, CW, CH); g.lineCap = 'round'; g.globalCompositeOperation = 'lighter'; let n = 0; const tip = [];
+    const br = (x, y, a, l, w, d) => { n++; const a2 = a + (rnd(n + 1201) - 0.5) * 0.36, x2 = x + Math.cos(a2) * l, y2 = y - Math.sin(a2) * l, mx = (x + x2) / 2 + (rnd(n + 1301) - 0.5) * l * 0.20, my = (y + y2) / 2, sen = (o, ww, k) => { g.strokeStyle = `rgba(255,0,0,${k})`; g.lineWidth = ww; g.beginPath(); g.moveTo(x + o, y); g.quadraticCurveTo(mx + o, my, x2 + o * 0.6, y2); g.stroke(); };
+      if (w > 3) { sen(0, w, 0.34); sen(w * 0.16, w * 0.50, 0.26); sen(w * 0.24, w * 0.20, 0.24); } else sen(0, Math.max(0.8, w), 0.66 - d * 0.045);
+      if (d >= 6) tip.push([x2, y2]); if (d > 9 || l < 7) return; const m = d < 1 ? 4 : rnd(n + 1401) > 0.76 ? 3 : 2; for (let i = 0; i < m; i++) br(x2, y2, a2 + ((i + 0.5) / m - 0.5) * (d < 1 ? 1.05 : 0.86) + (rnd(n * 3 + i + 1501) - 0.5) * 0.34 + (Math.PI / 2 - a2) * 0.06, l * (0.64 + 0.24 * rnd(n * 5 + i + 1601)), w * (m > 2 ? 0.52 : 0.62), d + 1); };
+    br(CW / 2, CH + 8, Math.PI / 2 + 0.04, 232, 27, 0); for (let i = 0; i < tip.length; i++) for (let j = 0; j < 3; j++) { const q = i * 7 + j; g.fillStyle = `rgba(0,255,0,${(0.07 + 0.13 * rnd(q + 2151)).toFixed(3)})`; g.beginPath(); g.ellipse(tip[i][0] + (rnd(q + 1701) - 0.5) * 30, tip[i][1] + (rnd(q + 1801) - 0.5) * 26, 1.6 + 2.4 * rnd(q + 1901), 1.0 + 1.3 * rnd(q + 2001), rnd(q + 2101) * 3, 0, 6.3); g.fill(); }
+    const t = new THREE.CanvasTexture(c), X0 = -0.88, PW = 1.90, PH = 1.71, m = new THREE.ShaderMaterial({ uniforms: { ...uni, uMap: { value: t } }, ...addBlend,
+      vertexShader: `varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: `uniform sampler2D uMap; varying vec3 vW; ${HEAD} void main(){ if (abs(vW.x) > ${(FW / 2 - 0.02).toFixed(3)} || vW.y > ${(FH - 0.01).toFixed(3)}) discard; vec2 v = vUv; float up = v.y * v.y; v += up * 0.006 * vec2(sin(uT * 0.7 + v.y * 5.0) + (ns(v * 9.0 + uT * 0.35) - 0.5) * 1.6, (ns(v * 9.0 - uT * 0.3 + 4.0) - 0.5) * 1.2); vec4 m = texture2D(uMap, v);
+        float mi = smoothstep(0.0, 0.35, uR * 1.25 - (1.0 - vUv.y) * 0.75 + 0.05 * sin(uT * 0.5)), ha = m.g * (0.45 + 1.0 * ns(vUv * 26.0 + uT * 0.12)) * (0.6 + 0.8 * smoothstep(0.9, 0.2, length(vUv - vec2(0.35, 0.8)))); float cx = abs(vUv.x - 0.5) * 2.0, fu = smoothstep(0.0, 0.13, 0.985 - 0.30 * cx * cx * cx - vUv.y + 0.13 * (fb(vUv * vec2(9.0, 7.0)) - 0.5)) * smoothstep(0.0, 0.16, vUv.y), hd = 0.55 + 0.75 * ns(vUv * vec2(120.0, 13.0));
+        gl_FragColor = vec4((vec3(1.0, 0.72, 0.40) * m.r * hd * (0.10 + 0.27 * mi) + vec3(0.50, 0.80, 0.24) * ha * 0.46) * uR * uF * fu * smoothstep(0.0, 0.10, vUv.x + 0.03 * (ns(vUv * 14.0) - 0.5)) * smoothstep(1.0, 0.88, vUv.x + 0.04 * (ns(vUv * 14.0 + 5.0) - 0.5)), 1.0); }` });
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), m); pl.position.set(X0, FH - PH / 2 + 0.02, Z); anc.add(pl);
+    const K = 190, pos = new Float32Array(K * 3), sd = new Float32Array(K * 3); for (let i = 0; i < K; i++) { const q = tip[Math.floor(rnd(i + 701) * tip.length)]; pos.set([X0 + (q[0] / CW - 0.5) * PW, FH + 0.02 - q[1] / CH * PH, Z + 0.01], i * 3); sd.set([rnd(i + 703), rnd(i + 705), rnd(i + 707)], i * 3); }
+    const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); pg.setAttribute('sd', new THREE.BufferAttribute(sd, 3));
+    const pm = new THREE.ShaderMaterial({ uniforms: uni, ...addBlend, vertexShader: `attribute vec3 sd; uniform float uT, uR, uF; varying float vA; void main(){ float k = fract(uT * (0.05 + 0.03 * sd.y) + sd.x), e = 1.0 - (1.0 - k) * (1.0 - k); vec3 fr = position + vec3((sd.y - 0.5) * 2.2, (sd.z - 0.35) * 0.9, 0.25 + sd.x * 0.6), p = mix(fr, position, e); p.x += 0.05 * sin(uT * 0.6 + sd.z * 40.0) * (1.0 - k); p.y += 0.04 * sin(uT * 0.8 + sd.y * 40.0) * (1.0 - k);
+        vA = uR * uF * smoothstep(0.0, 0.25, k) * smoothstep(1.0, 0.86, k) * (0.35 + 0.65 * sd.y); vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_PointSize = (0.006 + 0.008 * sd.z) * projectionMatrix[1][1] * ${(innerHeight * Math.min(2, devicePixelRatio || 1) / 2).toFixed(1)} / -mv.z; gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `varying float vA; void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vec3(0.86, 0.95, 0.80) * smoothstep(0.5, 0.0, r) * vA * 0.55, 1.0); }` });
+    const ps = new THREE.Points(pg, pm); ps.frustumCulled = false; anc.add(ps);
+  } else if (slug === 'mimizu') {
+    // みみずの耳：床を伝わる震え。輪を描かずに、震えの通る所だけ、毛氈や床板のほこりが小さく跳ねる（とん、と、とん）
+    const K = 2600, KY = 0.45, pos = new Float32Array(K * 3), sd = new Float32Array(K * 3); let n = 0;
+    for (let i = 0; n < K && i < K * 6; i++) { const r1 = rnd(i + 2201), r2 = rnd(i * 3 + 2203), w = rnd(i + 2205); let x, y, z; if (w < 0.55) { x = (r1 - 0.5) * 1.9; z = -0.78 + r2 * 1.5; y = KY + 0.016; if (Math.abs(x) < 0.40 && Math.abs(z) < 0.40) continue; } else if (w < 0.80) { x = (r1 - 0.5) * 6.4; z = -1.0 + r2 * 2.5; y = 0.012; if (Math.abs(x) < 1.03 && z < 0.80) continue; } else { x = (r1 - 0.5) * 9; z = 1.65 + r2 * 5.4; y = H.HALL_Y + 0.012; }
+      pos.set([x, y, z], n * 3); sd.set([rnd(i + 2207), rnd(i + 2209), rnd(i + 2211)], n * 3); n++; }
+    const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); pg.setAttribute('sd', new THREE.BufferAttribute(sd, 3)); pg.setDrawRange(0, n);
+    const pm = new THREE.ShaderMaterial({ uniforms: uni, ...addBlend, vertexShader: `attribute vec3 sd; uniform float uT, uR; varying float vA; void main(){ float r = length(position.xz) * (0.86 + 0.28 * sd.x), P = 1.9, ta = mod(uT - r / 3.4, P), tb = ta > 0.52 ? ta - 0.52 : 9.0, D = 0.34 + 0.20 * sd.y, A = (0.030 + 0.075 * sd.z * sd.z) / (1.0 + 0.30 * r);
+        float ka = clamp(ta / D, 0.0, 1.0), kb = clamp(tb / D, 0.0, 1.0), ha = 4.0 * ka * (1.0 - ka), hb = 4.0 * kb * (1.0 - kb) * 0.62, h = max(ha, hb); vec3 p = position + vec3((sd.x - 0.5) * 0.05 * h, A * h, (sd.y - 0.5) * 0.05 * h);
+        vA = uR * (0.03 + smoothstep(0.0, 0.5, h)) * (0.15 + 0.85 * sd.z * sd.z); vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_PointSize = max(${(1.4 * Math.min(2, devicePixelRatio || 1)).toFixed(2)}, (0.0040 + 0.0062 * sd.y * sd.y) * projectionMatrix[1][1] * ${(innerHeight * Math.min(2, devicePixelRatio || 1) / 2).toFixed(1)} / -mv.z); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `varying float vA; void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vec3(1.0, 0.76, 0.48) * smoothstep(0.5, 0.05, r) * vA * 1.05, 1.0); }` });
+    const ps = new THREE.Points(pg, pm); ps.frustumCulled = false; add(ps);
+  } else if (slug === 'inu') {
+    // 犬の道しるべ：道に残る匂いの足跡。夜道を先へ歩いて、途中で二手に分かれる。先へ行くほど新しく、濃い。だれの匂いかは、色のちがいに置きかえた
+    fusumaPlane(`${HEAD}
+      vec2 ku(vec2 p, vec2 c, float an, float z, float bl, float sd){ vec2 d = p - c; if (dot(d, d) > z * z * 1.7) return vec2(0.0); float ca = cos(an), sa = sin(an); d = vec2(ca * d.x + sa * d.y, ca * d.y - sa * d.x) / z; d += (vec2(ns(p * 21.0 + sd), ns(p * 21.0 + sd + 5.0)) - 0.5) * 0.15; d.x += 0.10 * d.y * d.y;
+        float s = length((d - vec2(0.0, 0.17)) / vec2(0.19, 0.31)), k = length((d - vec2(0.0, -0.36)) / vec2(0.145, 0.15)); return vec2(max(smoothstep(1.0 + bl, 1.0 - bl, s) * (0.74 + 0.5 * ns(p * 34.0 + sd)), 0.9 * smoothstep(1.0 + bl, 1.0 - bl, k)), exp(-dot(d, d) * 2.4)); }
+      void main(){ vec2 p = P0(); vec3 o = vec3(0.0); vec3 A = vec3(1.0, 0.70, 0.34), B = vec3(0.62, 0.78, 0.92); float ke = 0.55 + 0.9 * fb(p * 5.0 - vec2(0.0, uT * 0.10));
+        for (int i = 0; i < 17; i++) { float m = float(i), e = m < 6.0 ? 0.0 : mod(m, 2.0) < 1.0 ? 1.0 : -1.0, t = m < 6.0 ? m / 6.0 : 1.0 + floor((m - 6.0) / 2.0) / 6.0, y = 1.0 - exp(-0.95 * t), z = mix(0.215, 0.050, y / 0.86);
+          float j = m < 6.0 ? m : floor((m - 6.0) / 2.0), sx = mod(j, 2.0) < 1.0 ? -1.0 : 1.0, b = max(0.0, t - 0.92); vec2 c = vec2(-0.93 + 0.16 * y + e * (0.62 * b + 0.10 * b * b), -0.62 + 1.86 * y) + vec2(sx * z * 0.42, 0.0) + (vec2(h1(m + 2.0), h1(m + 5.0)) - 0.5) * z * 0.34;
+          vec2 k = ku(p, c, -e * 0.55 * smoothstep(0.0, 0.3, b) - 0.08 + (h1(m + 8.0) - 0.5) * 0.28, z, mix(0.62, 0.20, t * 0.5), m); float ko = (0.20 + 0.80 * smoothstep(0.0, 1.75, t)) * (0.75 + 0.5 * h1(m + 12.0)); vec3 cl = e > 0.0 ? A : e < 0.0 ? B : mix(A, B, 0.25 + 0.5 * h1(m + 3.0)); o += cl * ko * (k.x * 0.85 + k.y * 0.20 * ke); }
+        gl_FragColor = vec4(o * uR * 0.62 * uF, 1.0); }`);
   } else if (slug === 'ga') {
-    // 蛾：人の鼻には何もない空気に、匂いの筋（流れに乗って細く切れ切れに伸びる）を淡く見せる
-    const N = 420, pos = new Float32Array(N * 3), sd = new Float32Array(N * 2);
-    for (let i = 0; i < N; i++) { sd[i * 2] = rnd(i + 801); sd[i * 2 + 1] = rnd(i + 803); }
-    const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); pg.setAttribute('sd', new THREE.BufferAttribute(sd, 2));
-    const pm = new THREE.ShaderMaterial({ uniforms: uni, ...addBlend,
-      vertexShader: `attribute vec2 sd; uniform float uT, uL; varying float vA; void main(){ float k = fract(uT * 0.05 + sd.x); float x = mix(-5.2, 0.6, k);
-        float wob = sin(k * 9.0 + uT * 0.3 + sd.y * 6.0) * 0.35 * k + sin(k * 23.0 - uT * 0.7) * 0.08;
-        vec3 p = vec3(x, 1.4 + wob * 0.6 + (sd.y - 0.5) * 0.25 * k, 1.4 + wob + (sd.y - 0.5) * 0.5 * k);
-        float puff = step(0.35, fract(k * 7.0 + sd.y));
-        vA = uL * (1.0 - k) * 0.55 * puff; vec4 mv = modelViewMatrix * vec4(p,1.0); gl_PointSize = 7.0 * 3.0 / -mv.z; gl_Position = projectionMatrix * mv; }`,
-      fragmentShader: `varying float vA; void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vec3(0.95, 0.85, 1.0) * smoothstep(0.5, 0.0, r) * vA, 1.0); }` });
-    const pts = new THREE.Points(pg, pm); pts.frustumCulled = false; add(pts);
+    // 蛾の恋文：匂いは、煙のように細い筋になって、切れ切れに風へのる
+    fusumaPlane(`${HEAD}
+      void main(){ vec2 p = P0(); float s = (-0.30 - p.x) / 1.55; if (s < 0.0 || s > 1.06) discard; float yc = 0.20 + 0.34 * s + 0.13 * s * sin(5.2 * s - uT * 0.42) + 0.05 * s * sin(12.0 * s - uT * 0.75 + 1.0), wd = 0.018 + 0.22 * pow(s, 0.85), v = (p.y - yc) / wd;
+        if (abs(v) > 2.6) discard; vec2 q = vec2(s * 5.5 - uT * 0.36, v * 0.85); q += (vec2(fb(q * 1.1 + 3.0), fb(q * 1.1 + 11.0)) - 0.5) * vec2(1.5, 1.15) * smoothstep(0.02, 0.45, s); float a = 1.0 - abs(2.0 * fb(q * vec2(0.75, 1.9)) - 1.0), b = 1.0 - abs(2.0 * fb(q * vec2(1.2, 3.1) + 23.0) - 1.0), f = pow(a, 11.0) + 0.55 * pow(b, 14.0) + 0.10 * fb(q * 1.6);
+        float en = exp(-v * v * 1.05) * smoothstep(0.0, 0.05, s) * smoothstep(1.06, 0.55, s), ki = smoothstep(0.24, 0.62, ns(vec2(s * 4.2 - uT * 0.30, 3.0)) + 0.35 * (1.0 - s)); gl_FragColor = vec4(vec3(0.90, 0.80, 0.98) * f * en * mix(0.35, 1.0, ki) * (0.55 + 0.75 * (1.0 - s)) * uR * 0.62 * uF, 1.0); }`);
   } else if (slug === 'hoshi') {
-    // 星：天井に星が出る。明るさがそろわず、ひとつずつ遅れて灯る（光の届くのにかかる年月のちがいの模式）
-    const N = 260, pos = new Float32Array(N * 3), sd = new Float32Array(N);
-    for (let i = 0; i < N; i++) { pos[i * 3] = (rnd(i + 901) - 0.5) * 10.6; pos[i * 3 + 1] = 3.62; pos[i * 3 + 2] = 1.6 + rnd(i + 903) * 6.7; sd[i] = rnd(i + 905); }
-    const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); pg.setAttribute('sd', new THREE.BufferAttribute(sd, 1));
-    const pm = new THREE.ShaderMaterial({ uniforms: uni, ...addBlend,
-      vertexShader: `attribute float sd; uniform float uT, uL; varying float vA; void main(){ float on = smoothstep(sd * 0.9, sd * 0.9 + 0.08, uL);
-        vA = on * (0.45 + 0.55 * sd) * (0.8 + 0.2 * sin(uT * (1.0 + sd * 3.0) + sd * 40.0)); vec4 mv = modelViewMatrix * vec4(position,1.0); gl_PointSize = (2.0 + 4.0 * sd * sd) * 4.0 / -mv.z * 3.0; gl_Position = projectionMatrix * mv; }`,
-      fragmentShader: `varying float vA; void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vec3(0.85, 0.9, 1.0) * smoothstep(0.5, 0.0, r) * vA, 1.0); }` });
-    const pts = new THREE.Points(pg, pm); pts.frustumCulled = false; add(pts);
+    // 遅れて届く星：冬の南の空。明るい星は、実際の位置と明るさ。近い星の光から先に灯り、遠い星ほどあとに届く（赤経・赤緯・等級・距離〔光年〕）
+    const HS = [[6.7525, -16.72, -1.46, 8.6, 1], [7.655, 5.22, 0.34, 11.5, 2], [4.5987, 16.51, 0.86, 65, 4], [5.4382, 28.61, 1.65, 134, 1], [5.4189, 6.35, 1.64, 250, 0], [5.9195, 7.41, 0.5, 550, 5], [5.2423, -8.20, 0.13, 860, 0], [5.7959, -9.67, 2.09, 650, 0], [5.6793, -1.94, 1.77, 1260, 0], [5.6036, -1.20, 1.69, 1500, 0], [5.5334, -0.30, 2.23, 1200, 0], [6.9771, -28.97, 1.50, 430, 0], [7.1399, -26.39, 1.84, 1600, 2], [6.3783, -17.96, 1.98, 490, 0], [7.4016, -29.30, 2.45, 2000, 0], [6.6285, 16.40, 1.93, 109, 1], [5.5455, -17.82, 2.58, 2200, 2], [5.4708, -20.76, 2.84, 160, 3], [5.5856, 9.93, 3.33, 1100, 0]];
+    const COL = [[0.72, 0.82, 1.0], [0.84, 0.90, 1.0], [1.0, 0.98, 0.92], [1.0, 0.92, 0.74], [1.0, 0.78, 0.52], [1.0, 0.68, 0.42]], K = 620, k = 0.0262; let pos = [], sd = [], col = [];
+    for (const s of HS) { if (0.40 + s[1] * k > FH / 2 - 0.03) continue; pos.push(-0.60 - (s[0] - 5.6) * 15 * Math.cos((s[1] - 4) * Math.PI / 180) * k, FH / 2 + 0.40 + s[1] * k, Z); sd.push(Math.pow(2.512, -(s[2] + 1.46) * 0.62), Math.log10(s[3]) / 3.4, rnd(pos.length)); col.push(...COL[s[4]]); }
+    const ten = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('sd', new THREE.Float32BufferAttribute(sd, 3)); g.setAttribute('cl', new THREE.Float32BufferAttribute(col, 3)); return g; }, G1 = ten(); pos = []; sd = []; col = [];
+    for (let i = 0; i < K; i++) { const u = rnd(i + 2601), v = rnd(i + 2603), b = i < K * 0.42; const x = (u - 0.5) * FW, y = b ? FH * 0.5 + 0.55 * x + (rnd(i + 2605) + rnd(i + 2607) - 1) * 0.62 : 0.30 + v * (FH - 0.30); if (y < 0.62 + 0.45 * rnd(i + 2617) || y > FH - 0.01) continue; pos.push(x, y, Z); sd.push(0.004 + 0.060 * Math.pow(rnd(i + 2609), 5), 0.45 + 0.55 * rnd(i + 2611), rnd(i + 2613)); col.push(...COL[Math.floor(rnd(i + 2615) * 5)]); }
+    const pm = new THREE.ShaderMaterial({ uniforms: uni, ...addBlend, vertexShader: `attribute vec3 sd, cl; uniform float uT, uR, uF; varying vec4 vC; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); float on = smoothstep(sd.y * 0.62, sd.y * 0.62 + 0.10, uR), m = sd.x; vC = vec4(cl * on * (abs(w.x) < ${(FW / 2 - 0.03).toFixed(3)} ? 1.0 : 0.0) * uF * (0.86 + 0.14 * sin(uT * (1.6 + 2.4 * sd.z) + sd.z * 40.0)) * (0.10 + 1.15 * pow(m, 0.45)), smoothstep(0.05, 0.22, m)); vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = max(${(1.5 * Math.min(2, devicePixelRatio || 1)).toFixed(2)}, (0.0035 + 0.092 * pow(m, 0.60)) * projectionMatrix[1][1] * ${(innerHeight * Math.min(2, devicePixelRatio || 1) / 2).toFixed(1)} / -mv.z); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `varying vec4 vC; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; float c = mix(smoothstep(1.0, 0.1, r), exp(-r * r * 30.0) * 2.4 + 0.16 * exp(-r * r * 5.0), vC.w); gl_FragColor = vec4(vC.rgb * c * smoothstep(1.0, 0.8, r) * 0.85, 1.0); }` });
+    for (const [g, o] of [[G1, anc], [ten(), grp]]) { const ps = new THREE.Points(g, pm); ps.frustumCulled = false; o.add(ps); }
   } else if (slug === 'shashin') {
-    // 写真機のゆっくりした目：動く客の影が薄くなり（長い露光では写らない）、止まっている建物だけが残る。襖には古い写真の銀の調子
-    fusumaPlane(`uniform float uT, uL; varying vec2 vUv; void main(){ vec2 d = vUv - 0.5; float v = smoothstep(0.75, 0.2, length(d * vec2(1.2, 1.0))); gl_FragColor = vec4(vec3(0.62, 0.55, 0.42) * v * uL * 0.35, 1.0); }`);
-    update = (t, L) => { if (H.audMat) { const o = 1 - 0.8 * L; if (Math.abs(H.audMat.opacity - o) > 0.003) { H.audMat.opacity = o; H.audMat.depthWrite = o > 0.9; } } };
+    // 写真の留守：露光の長い、古い写真。通りを行き来する人は流れて消えていき、じっとしていた二人だけが残る
+    fusumaPlane(`${HEAD}
+      float el(vec2 d, vec2 c, vec2 r, float b){ return smoothstep(1.0 + b, 1.0 - b, length((d - c) / r)); }
+      float hito(vec2 p, vec2 c, float h, float b){ vec2 d = (p - c) / h; if (abs(d.x) > 0.6 || d.y < -0.15 || d.y > 1.2) return 0.0; float w = mix(0.120, 0.165, smoothstep(0.75, 0.05, d.y)); float m = el(d, vec2(0.0, 0.915), vec2(0.062, 0.078), b * 1.4); m = max(m, el(d, vec2(0.0, 0.66), vec2(0.155, 0.20), b)); return max(m, smoothstep(b * 0.12, -b * 0.12, abs(d.x) - w) * smoothstep(-0.03, 0.05, d.y) * smoothstep(0.80, 0.62, d.y)); }
+      void main(){ vec2 p = P0(); p += (vec2(ns(p * 3.0), ns(p * 3.0 + 9.0)) - 0.5) * 0.02; vec2 e = (p - vec2(-0.80, 0.34)) / vec2(0.66, 0.54); float r = length(e) + 0.10 * (fb(p * 3.2) - 0.5), v = smoothstep(1.02, 0.42, r); if (v <= 0.0) discard; float th = smoothstep(0.34, 0.78, uR), y = p.y;
+        // 通り：遠くの一点へ、道の両ふちと、両側の家並みの軒が集まる
+        float dx = p.x + 0.80, d = max(abs(dx), 0.012), s = dx < 0.0 ? -1.0 : 1.0, g = (y - 0.075) / d, c = log(d) * 3.1 + s * 3.0, k = floor(c), ya = 0.86 + 0.30 * h1(k * 3.1 + s * 7.0) + 0.05 * (ns(vec2(c * 3.0, s + 3.0)) - 0.5);
+        float ie = smoothstep(ya + 0.05, ya - 0.05, g) * smoothstep(-0.40, -0.30, g) * smoothstep(0.012, 0.05, abs(dx)), ma = smoothstep(0.48, 0.80, ns(vec2(c * 9.0 + k * 3.0, g * 7.5 + k))) * smoothstep(0.05, 0.18, g) * smoothstep(ya - 0.05, ya - 0.16, g);
+        float ka = mix(0.42, 0.58, h1(k * 5.3 + s)) * (0.86 + 0.28 * fb(vec2(c * 5.0, g * 3.0))) * (1.0 - 0.24 * ma) * (1.0 - 0.35 * smoothstep(0.12, -0.10, g) * smoothstep(-0.42, -0.20, g)) * mix(0.80, 1.05, smoothstep(0.02, 0.45, d));
+        float mc = mix(0.62, 0.80, smoothstep(0.0, -0.30, y)) * (0.90 + 0.20 * fb(p * vec2(7.0, 22.0))), mi = mix(mix(mc, mix(0.76, 0.94, smoothstep(0.1, 0.6, y)), smoothstep(0.06, 0.09, y)), ka, ie), ki = smoothstep(0.42, 0.62, fb(p * vec2(15.0, 13.0))) * smoothstep(0.20, 0.10, abs(g - 0.20)) * smoothstep(0.05, 0.16, abs(dx)) * smoothstep(0.62, 0.40, abs(dx));
+        mi *= (1.0 - 0.30 * ki) * (0.90 + 0.20 * fb(p * vec2(6.0, 5.0) + 3.0)); mi *= 1.0 - 0.18 * smoothstep(0.66, 0.86, ns(p * vec2(3.0, 90.0) + 7.0)) * ns(p * 5.0);
+        float no = max(hito(p, vec2(-0.955, -0.085), 0.215, 0.22), max(el(p, vec2(-0.888, -0.030), vec2(0.040, 0.052), 0.30), el(p, vec2(-0.908, 0.036), vec2(0.0155, 0.0190), 0.40))); float na = 0.0;
+        for (int i = 0; i < 6; i++) { float m = float(i), sp = h1(m + 2.0) - 0.5, x = -0.80 + 1.1 * (fract(uT * (0.03 + 0.05 * abs(sp)) * sign(sp) + h1(m + 5.0)) - 0.5); vec2 q = (p - vec2(x, -0.13 + 0.13 * h1(m + 7.0))) * vec2(mix(0.85, 0.13, th), 1.0); na += hito(q, vec2(0.0), 0.16 + 0.11 * h1(m + 9.0), mix(0.35, 0.9, th)) * (0.5 + 0.4 * h1(m + 11.0)); }
+        mi *= (1.0 - 0.88 * no) * (1.0 - min(0.75, na) * mix(0.75, 0.08, th)); gl_FragColor = vec4(mix(vec3(0.92, 0.70, 0.44), vec3(0.84, 0.76, 0.64), th) * mi * v * uR * 0.21 * uF, 1.0); }`);
+    update = (t, L) => { koshi(t, L); if (H.audMat) { const o = 1 - 0.8 * L; if (Math.abs(H.audMat.opacity - o) > 0.003) { H.audMat.opacity = o; H.audMat.depthWrite = o > 0.9; } } };
+  } else if (slug === 'hae') {
+    // 蠅と亀の一日：同じ葉が、同じ速さで落ちる。こまを細かく刻む目には一枚の葉、粗く刻む目には流れた筋（刻みの比は、およそ十六対一）
+    fusumaPlane(`${HEAD}
+      vec2 mt(float t){ return vec2(0.15 * sin(t * 2.3) + 0.05 * sin(t * 4.1 + 1.0), 0.88 - 0.235 * t - 0.035 * sin(t * 4.6)); }
+      float ha(vec2 p, float t){ vec2 d = p - mt(t); float a = 0.75 * cos(t * 2.3) + 0.5, ca = cos(a), sa = sin(a); d = vec2(ca * d.x + sa * d.y, ca * d.y - sa * d.x) / vec2(0.086, 0.036 * (0.50 + 0.50 * abs(cos(t * 1.9)))); float u = clamp(d.x, -1.0, 1.0), w = pow(max(0.0, 1.0 - u * u), 0.72) * (1.0 - 0.22 * u); return smoothstep(0.10, -0.10, abs(d.y) - w) * step(abs(d.x), 1.0) * (0.75 + 0.35 * smoothstep(0.02, 0.16, abs(d.y))); }
+      void main(){ vec2 p = P0(); float t = mod(uT * 0.80, 5.2), f = smoothstep(0.0, 0.3, t) * smoothstep(5.2, 4.6, t), a = 0.0, b = 0.0; vec2 q = p - vec2(-1.18, 0.0), s = p - vec2(-0.62, 0.0);
+        if (abs(q.x) < 0.42) for (int i = 0; i < 3; i++) a += ha(q, t - float(i) * 0.009) / 3.0; if (abs(s.x) < 0.42) for (int i = 0; i < 14; i++) b += ha(s, t - (float(i) + h2(p * 300.0) * 0.9) * 0.0312) / 14.0;
+        gl_FragColor = vec4((vec3(1.0, 0.66, 0.20) * a + vec3(1.0, 0.70, 0.28) * b * 1.9) * f * uR * 0.52 * uF, 1.0); }`);
   }
   return {
     group: grp,
-    set(t, L) { uni.uT.value = t; uni.uL.value = L; grp.visible = L > 0.003; update(t, L); },
+    set(t, L) { uni.uT.value = t; uni.uL.value = L * KQ; grp.visible = L > 0.003; update(t, L); },
   };
 }
