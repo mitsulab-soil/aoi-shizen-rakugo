@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildHall, buildQualia, buildKage } from './hall.js?v=20261223b';
-import { createPhoto } from './yose/photo.js?v=20261223a';
+import { createPhoto, yomu } from './yose/photo.js?v=20261225b';
 import { ENM, QL } from './enmoku.js?v=20261223b';
 
 // ============================================================================================
@@ -83,7 +83,7 @@ try { await renderer.compileAsync(scene, camera); } catch (e) {}   // 2026-11-03
   requestAnimationFrame(early);
 })(performance.now());
 window.__hallReady = true; UI.hallReady(HL); dispatchEvent(new Event('hallready')); if (PHO) (q.get('e') ? Promise.resolve() : PHO.stage(HL)).catch(e => console.warn(e)).then(() => PHO.rest(['kido', 'aisle', 'naka', 'mae', 'sajiki']));
-const vrmBuf = fetch(BASE + 'aoi/aoi_kouza.vrm').then(r => { if (!r.ok) throw new Error('vrm ' + r.status); return r.arrayBuffer(); });
+const vrmBuf = yomu(BASE + 'aoi/aoi_kouza.vrm', 'arrayBuffer');
 // 碧と仕上げの部品は、木戸が動きだしてから読む（起動を軽く）
 const [{ GLTFLoader }, { EffectComposer }, { RenderPass }, { BokehPass }, { UnrealBloomPass }, { ShaderPass }, { OutputPass }, { MeshoptDecoder }, { VRMLoaderPlugin, VRMUtils }, RK, HC] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/RenderPass.js'), import('three/addons/postprocessing/BokehPass.js'), import('three/addons/postprocessing/UnrealBloomPass.js'), import('three/addons/postprocessing/ShaderPass.js'), import('three/addons/postprocessing/OutputPass.js'), import('three/addons/libs/meshopt_decoder.module.js'), import('@pixiv/three-vrm'), import('./yose/kit/rakugo.js'), import('./yose/kit/haori_cloth.js')]);
 // 2026-11-22：碧の読み込みは演目を選ぶあいだに先に始める（座ってからの待ちを短く）
@@ -320,7 +320,7 @@ if (PHO) PHO.pre(vrm.scene).catch(e => console.warn(e));   // 写実の場：陰
 const SLUG = await UI.chosen;
 const ENMO = ENM.find(e => e.slug === SLUG) || ENM[0];
 const EBASE = `${BASE}enmoku/${ENMO.slug}/`;
-const TL = await (await fetch(EBASE + 'timeline.json')).json();
+const TL = await yomu(EBASE + 'timeline.json');
 const EN = false;
 const TL_URL = EBASE + 'timeline.json';
 await recolorKimono(TL.kimono || (q.get('kimono') ? JSON.parse(q.get('kimono')) : null));

@@ -1,7 +1,7 @@
 // 寄席 胡蝶亭 ── 高座の上の動く物（碧・めくり・扇子・手ぬぐい）に、部屋の画と同じ灯りを当てる
 // 部屋の光は Blender で測ってある（nodes.json の aoi：まわりから回りこむ光＝球面調和 9 つ＋場所による傾き、近い灯＝位置と強さ）。
 // 碧の形・色・柄・服の作りは変えない。変えるのは陰影だけ：肌に光がしみて回りこむ・髪の一本ごとのつや・着物の折りじわと布目・目の映りこみ
-export function createHikari({ THREE, J, dir, ver = '', K = {} }) {
+export function createHikari({ THREE, J, need, K = {} }) {
   const A = J.aoi; if (!A) return null;
   const V3 = THREE.Vector3, V4 = THREE.Vector4, GAIN = J.gain || [1, 1, 1], NL = A.lights, n9 = Array.from({ length: 36 }, () => new V3()), nl = NL.length;
   const S = { uCamW: { value: new THREE.Matrix4() }, uSH: { value: n9 }, uLP: { value: NL.map(l => new V3(...l.p)) }, uLC: { value: NL.map(() => new V3()) }, uHead: { value: new V3(0, 1.36, .05) }, uFwd: { value: new V3(0, 0, 1) }, uWorn: { value: 1 }, uWeave: { value: null }, uFold: { value: null }, uHdI: { value: new THREE.Matrix4() } };
@@ -114,8 +114,8 @@ export function createHikari({ THREE, J, dir, ver = '', K = {} }) {
     keep(m); m.needsUpdate = true;
   };
   let head = null, f0 = null, worn = null, occP = null, foldP = null, rb = null, bi = null; const OG = [], Q = new THREE.Quaternion(), M4 = new THREE.Matrix4();
-  const occ = async () => { const [b, j] = await Promise.all([fetch(dir + 'aoi.bin' + ver).then(r => r.arrayBuffer()), fetch(dir + 'aoi.json' + ver).then(r => r.json())]); return [new Uint8Array(b), j]; };
-  const fold = async () => { const b = await fetch(dir + 'shiwa.webp' + ver).then(r => { if (!r.ok) throw new Error('折りじわの画がない'); return r.blob(); }), bm = await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), t = new THREE.Texture(bm); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t; };
+  const occ = async () => { const [b, j] = await Promise.all([need('aoi.bin', 'arrayBuffer'), need('aoi.json', 'json')]); return [new Uint8Array(b), j]; };
+  const fold = async () => { const b = await need('shiwa.webp', 'blob'), bm = await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), t = new THREE.Texture(bm); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t; };
   const flat = () => { const t = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1); t.needsUpdate = true; return t; };
   // ---- ふつうの材質（めくり・扇子・手ぬぐい）
   const white = () => { if (!white.t) { white.t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.t.needsUpdate = true; } return white.t; };

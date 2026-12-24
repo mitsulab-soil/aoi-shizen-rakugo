@@ -1,13 +1,18 @@
 // 寄席 胡蝶亭 ── 写実の場（Blender の Cycles で光を計算した画を、同じ座標の粗い形に投影して見せる）
 // 画は「目の場所」（木戸・通路・三つの席）ごとに、正面の細かい一枚と、見回し用の広い一枚。
 // 灯りは 客席・高座・燭台 の三つの組に分けて描いてあり、ここで足し合わせる＝暗転と火の揺れがそのまま効く。
-import { createHikari } from './photo_hikari.js?v=20261223a';
+import { createHikari } from './photo_hikari.js?v=20261225b';
 const VER = '?v=20261223a';   // 版の印（組み込みの道具が ?v=… を入れる）
+// 読むとちゅうで切れることがある（電波の切れ目など）。少しずつ間をあけて、五回まで読み直す
+export async function yomu(u, k = 'json') {
+  let er; for (const ms of [0, 200, 400, 800, 1600]) { if (ms) await new Promise(r => setTimeout(r, ms)); try { const r = await fetch(u); if (r.ok) return await r[k](); er = new Error('届かない ' + r.status + ' ' + u); if (r.status < 500) break; } catch (e) { er = e; } }
+  throw er;
+}
 export async function createPhoto({ THREE, renderer, scene, dir = 'yose/photo/', portrait }) {
-  const need = async (f, k) => { const r = await fetch(dir + f + VER); if (!r.ok) throw new Error('写実の画がありません ' + f); return r[k](); };
-  const kataP = (async () => { const z = typeof DecompressionStream === 'function', r = await fetch(dir + (z ? 'kata.bin' : 'kata_raw.bin') + VER); if (!r.ok) throw new Error('写実の画がありません kata'); return new Uint8Array(await (z ? new Response(r.body.pipeThrough(new DecompressionStream('gzip'))) : r).arrayBuffer()); })(), J = await need('nodes.json', 'json');
+  const need = async (f, k) => { const s = window.__saki?.[f]; if (s) { delete window.__saki[f]; try { return await s; } catch (_) { } } return yomu(dir + f + VER, k); };   // 頁の頭で取りはじめた物を先に待つ
+  const kataP = (async () => { const z = typeof DecompressionStream === 'function', b = await need(z ? 'kata.bin' : 'kata_raw.bin', 'arrayBuffer'); return new Uint8Array(z ? await new Response(new Response(b).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b); })(), J = await need('nodes.json', 'json');
   let DEV = portrait ? 'sp' : 'pc'; const G = ['house', 'stage', 'candle'], EXTS = J.ext || ['avif', 'webp'], GAIN = J.gain || [1, 1, 1]; let ext = 0;
-  const HK = createHikari({ THREE, J, dir, ver: VER, K: window.__hikariK || {} }), US = { value: 0 }; let AOI = null, KEEP = null, CAMERA = new THREE.PerspectiveCamera();
+  const HK = createHikari({ THREE, J, need, K: window.__hikariK || {} }), US = { value: 0 }; let AOI = null, KEEP = null, CAMERA = new THREE.PerspectiveCamera();
   const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1), blank1 = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); blank.needsUpdate = blank1.needsUpdate = true;
   const box = window.__phFirst || {};   // 縮んだままの画を持っておく（席を選んだらすぐ開けるように）
   const blob = f => box[f] ||= need(f, 'blob').catch(e => { delete box[f]; throw e; });
