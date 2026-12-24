@@ -2068,7 +2068,7 @@ function createCamera() {
     seatName: () => st.seatName,
     setMode(m) { st.mode = m; },
     walkIn(now) { if (st.phase !== 'kido') return; if (HL.kenbaiki) HL.kenbaiki.group.visible = true; walk.points[0].copy(st.pos); walk.points[1].x = st.pos.x * 0.4; walk.curveType = 'centripetal'; walk.updateArcLengths();   /* 横へ行き過ぎて戻る揺れを消す */   /* 2026-11-27 歩き出しで横へ振れた → 今の目の位置から歩き出す */ st.phase = 'walk'; st.t0 = now; st.yaw = st.pitch = 0; },
-    toAisle() { st.phase = 'aisle'; st.pos.copy(HL.aisle); },
+    toAisle() { st.phase = 'aisle'; st.pos.copy(HL.aisle); st.snap = true; },   // 演目を決めて開いたとき：はじめから高座のほうを向いている（木戸の向きから振り返らない）
     sit(name, now) { const s = HL.seats[name]; if (!s) return; st.from = st.pos.clone(); st.seat = s.pos.clone(); st.seatName = name; st.phase = 'sit'; st.t0 = now; st.yaw = st.pitch = 0; st.zoom = 1;
       AUD_SEAT = s.pos.clone();
       { const g = HL.mekuri.group; st.mk0 ||= [g.position.x, g.position.z, g.rotation.y]; st.mk = name === 'sajiki' && camera.aspect < 0.8 ? [0.62, 0.32, -0.85] : st.mk0; }   /* 2026-11-24 スマホの桟敷でめくりが碧の陰に入った → 桟敷のときだけ上手の前へ */ },
@@ -2104,7 +2104,7 @@ function createCamera() {
       }
       // しばらく触らなければ、見回しと寄りを元へ戻す
       if (now - st.input > 7) { const k = 1 - Math.exp(-dt / 1.6); st.yaw *= 1 - k; st.pitch *= 1 - k; st.zoom += (1 - st.zoom) * k; }
-      const k = (st.phase === 'kido' || reducedMotion.matches) ? 1 : 1 - Math.exp(-dt / tau);
+      const k = (st.phase === 'kido' || st.snap || reducedMotion.matches) ? 1 : 1 - Math.exp(-dt / tau); st.snap = false;
       curLook.lerp(look, st.phase === 'walk' ? 1 : k); curH += (h - curH) * k; curWF += (wfT - curWF) * k;
       const dir = curLook.clone().sub(st.pos); const dist = dir.length(); dir.normalize();
       dir.applyAxisAngle(V3(0, 1, 0), st.yaw);

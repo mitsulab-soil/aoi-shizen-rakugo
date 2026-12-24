@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="tdm-reservation" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Qualia/yose</title>
-<meta name="description" content="Qualia/yose ── 碧が、蜂やみみずや犬や写真機の受けとっている世界を、噺に訳して語る落語。聞いたあと、いつもの花や土や道や夜空の見え方が変わる 9 席。mitsulab">
-<meta property="og:title" content="Qualia/yose ／ mitsulab">
-<meta property="og:description" content="森の見える高座で、碧が語る Qualia/yose。ほかの生き物や機械の受けとり方を、噺に訳した 9 席。">
+<title>寄席 胡蝶亭 ── 映像で観る</title>
+<meta name="description" content="寄席 胡蝶亭 ── 碧が、蜂やみみずや犬や写真機の受けとっている世界を、噺に訳して語る落語。聞いたあと、いつもの花や土や道や夜空の見え方が変わる 9 席。mitsulab">
+<meta property="og:title" content="寄席 胡蝶亭 ／ mitsulab">
+<meta property="og:description" content="森の見える高座で、碧が語る「寄席 胡蝶亭」。ほかの生き物や機械の受けとり方を、噺に訳した 9 席。">
 <meta property="og:image" content="img/hp_card_640x400.webp">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600&family=Inter:wght@400;500&family=Cormorant+Garamond:ital,wght@1,500&family=JetBrains+Mono&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-  /* mitsulab の共通トークン（01_経営/03_対外書類/12_ブランド/_共通3D/tokens.css v1 から、このページで使う分を写した） */
+  /* mitsulab の共通トークン（tokens.css v1 から、このページで使う分を写した） */
   :root{
-    --ml-bg:#03060f; --ml-ink:#eef5fb; --ml-ink-2:#c3cce0; --ml-ink-3:#8f9bb4;
+    --ml-bg:#03060f; --ml-ink:#fbfdfb; --ml-ink-2:#e6ebe6; --ml-ink-3:#cfd5d0;
     --ml-aoi:#5cc8e0; --ml-aoi-2:#9bdcf0; --ml-aoi-deep:#0d87a3;
     --ml-line:rgba(92,200,224,.32); --ml-line-2:rgba(150,170,240,.18); --ml-line-weak:rgba(195,204,224,.14);
     --ml-panel:rgba(6,10,18,.72); --ml-nav:rgba(6,8,15,.42);
@@ -30,10 +30,10 @@
   html,body{margin:0}
   html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:var(--bar-h)}
   body{background:var(--ml-bg);color:var(--ml-ink);font-family:var(--ml-sans);line-height:1.85;overflow-x:hidden}
-  a{color:var(--ml-aoi-2);text-underline-offset:.2em;overflow-wrap:anywhere}
+  a{color:var(--ml-ink);text-decoration:underline;text-underline-offset:.2em;overflow-wrap:anywhere}
   .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
-  .ml-en{font-family:var(--ml-latin);font-style:italic;letter-spacing:.24em;text-transform:uppercase;color:var(--ml-aoi-deep);font-size:.75rem;white-space:nowrap}
-  .ml-kicker{font-family:var(--ml-mono);font-size:.68rem;letter-spacing:.28em;color:var(--ml-ink-3);text-transform:uppercase}
+  .ml-en{font-family:var(--ml-latin);font-style:italic;letter-spacing:.24em;text-transform:uppercase;color:var(--ml-ink-3);font-size:.76rem;white-space:nowrap}
+  .ml-kicker{font-family:var(--ml-serif);font-size:.86rem;letter-spacing:.2em;color:var(--ml-ink-3);text-transform:uppercase}
   .ml-kicker span{white-space:nowrap}
   .ml-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:.6em;min-height:44px;padding:0 20px;
     font:500 .95rem/1 var(--ml-sans);letter-spacing:.08em;color:var(--ml-ink);background:rgba(3,6,15,.35);
@@ -43,9 +43,9 @@
   .ml-btn:hover,.ml-btn:focus-visible{border-color:var(--ml-aoi);color:#fff}
   .ml-btn:hover::after,.ml-btn:focus-visible::after{transform:scaleX(1)}
   .ml-btn:focus-visible{outline:1px solid var(--ml-aoi-2);outline-offset:3px}
-  .ml-btn--primary{border-color:var(--ml-aoi);color:var(--ml-aoi-2)}
+  .ml-btn--primary{border-color:var(--ml-aoi);color:var(--ml-ink)}
   .ml-seg{display:inline-flex;gap:14px;font:400 .82rem var(--ml-sans);letter-spacing:.08em}
-  .ml-seg button{appearance:none;background:none;border:0;color:var(--ml-ink-3);padding:6px 0;cursor:pointer;border-bottom:1px solid transparent;min-height:36px}
+  .ml-seg button{appearance:none;background:none;border:0;color:var(--ml-ink-3);padding:6px 0;cursor:pointer;border-bottom:1px solid transparent;min-height:44px}
   .ml-seg button[aria-pressed="true"]{color:var(--ml-ink);border-bottom-color:var(--ml-aoi)}
   .ml-panel{background:var(--ml-panel);border:1px solid var(--ml-line-2);border-radius:var(--ml-radius);padding:16px 18px;color:var(--ml-ink-2)}
   .ml-panel-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin:0 0 8px;color:var(--ml-ink)}
@@ -56,11 +56,11 @@
   .ml-fold{border-top:1px solid var(--ml-line-weak)}
   .ml-fold > summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;font:400 .88rem var(--ml-sans);letter-spacing:.1em;color:var(--ml-ink-2)}
   .ml-fold > summary::-webkit-details-marker{display:none}
-  .ml-fold > summary::after{content:"＋";color:var(--ml-aoi);font-size:.9rem}
+  .ml-fold > summary::after{content:"＋";color:var(--ml-ink-2);font-size:.9rem}
   .ml-fold[open] > summary::after{content:"－"}
   /* 上の帯：HP と同じ高さ・同じ色 */
   .bar{position:fixed;inset:0 0 auto 0;z-index:20;height:var(--bar-h);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 28px;background:var(--ml-nav);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(150,170,240,.10)}
-  .bar .name{display:flex;align-items:baseline;gap:12px;color:var(--ml-ink);text-decoration:none;min-width:0}
+  .bar .name{display:flex;align-items:center;min-height:44px;gap:12px;color:var(--ml-ink);text-decoration:none;min-width:0}
   .bar .name b{font-family:var(--ml-serif);font-weight:600;font-size:1.05rem;letter-spacing:.2em;white-space:nowrap}
   /* 高座（いま選んでいる演目）：画面いっぱいの一枚 */
   .koza{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;display:grid;background:var(--ml-bg)}
@@ -82,7 +82,7 @@
   .koza .meta{margin:16px 0 0;font-size:.86rem;color:var(--ml-ink-2);letter-spacing:.06em}
   /* 再生中：動画は帯の下から画面の底まで。向きは画面の形で選ぶので、PC では横・スマホの縦持ちでは縦 */
   .koza video{position:absolute;left:0;right:0;top:var(--bar-h);bottom:0;width:100%;height:calc(100% - var(--bar-h));object-fit:contain;background:#000;z-index:3}
-  .koza .close{position:absolute;z-index:4;top:calc(var(--bar-h) + 12px);right:16px;min-height:40px;padding:0 14px;font-size:.85rem}
+  .koza .close{position:absolute;z-index:4;top:calc(var(--bar-h) + 12px);right:16px;min-height:44px;padding:0 16px;font-size:.88rem}
   /* めくり（演目の名札）：高座の右に縦書き。寄席のめくりの見立て */
   .mekuri{position:absolute;right:max(28px,6vw);top:96px;z-index:2;writing-mode:vertical-rl;padding:22px 14px;
     background:rgba(238,245,251,.92);color:#0b1220;border-radius:1px;box-shadow:0 0 0 1px rgba(3,6,15,.4)}
@@ -95,11 +95,11 @@
   .card{appearance:none;display:block;width:100%;text-align:left;background:none;border:1px solid var(--ml-line-2);border-radius:var(--ml-radius);color:var(--ml-ink);padding:0;cursor:pointer;overflow:hidden;position:relative;font:inherit;transition:border-color var(--ml-t-fast)}
   .card img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;filter:saturate(.85) brightness(.78);transition:filter var(--ml-t)}
   .card .plate{position:absolute;top:10px;right:10px;writing-mode:vertical-rl;background:rgba(238,245,251,.92);color:#0b1220;padding:10px 6px;border-radius:1px}
-  .card .plate .cno{font-family:var(--ml-serif);font-size:.62rem;letter-spacing:.24em;color:#3d4a5c}
+  .card .plate .cno{font-family:var(--ml-serif);font-size:.75rem;letter-spacing:.16em;color:#3d4a5c}
   .card .plate .ct{font-family:var(--ml-serif);font-weight:600;font-size:1.05rem;letter-spacing:.16em;margin-top:.5em}
   .card .plate{white-space:nowrap}
   .card .plate .ct.l5{font-size:.84rem;letter-spacing:.06em}   /* 2026-10-20：5 字・6 字の題（みみずの耳・蜘蛛の留守番ほか）が札の中で二列に折れないように */
-  .card .plate .ct.l6{font-size:.74rem;letter-spacing:.04em}
+  .card .plate .ct.l6{font-size:.78rem;letter-spacing:.02em}
   .card .cap{position:absolute;inset:auto 0 0 0;padding:28px 12px 10px;background:linear-gradient(180deg,transparent,rgba(3,6,15,.92) 55%);font-size:.78rem;line-height:1.5}
   .card .cen{display:block;font-family:var(--ml-latin);font-style:italic;font-size:.92rem;color:var(--ml-ink-2)}
   .card .cd{color:var(--ml-ink-2);font-size:.86rem;font-variant-numeric:tabular-nums}
@@ -123,16 +123,20 @@
   .about .fine{color:var(--ml-ink-3);font-size:.82rem}
   footer{border-top:1px solid var(--ml-line-weak);padding:26px 28px 48px;color:var(--ml-ink-3);font-size:.78rem;line-height:1.9}
   [hidden]{display:none!important}
-  @media (max-width:860px){ .list{grid-template-columns:repeat(5,minmax(132px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;overscroll-behavior-x:contain} .list li{scroll-snap-align:start} .grid2{grid-template-columns:1fr} }
+  @media (max-width:860px){ .list{grid-template-columns:repeat(3,1fr)} .grid2{grid-template-columns:1fr} }
   @media (max-width:560px){
     :root{--bar-h:54px}
     .wrap,.bangumi,.sec,footer{padding-left:var(--ml-gutter);padding-right:var(--ml-gutter)}
     .bar{padding:0 var(--ml-gutter)} .bar .ml-en{display:none}
+    .list{grid-template-columns:repeat(3,1fr);gap:16px 10px;overflow:visible;padding:0}
+    .card{border:0;overflow:visible} .card img{border:1px solid var(--ml-line-2);border-radius:var(--ml-radius)} .card[aria-current="true"] img{border-color:var(--ml-aoi)} .card[aria-current="true"]::after{display:none}
+    .card .plate{position:static;display:block;writing-mode:horizontal-tb;background:none;color:var(--ml-ink);padding:7px 0 0;box-shadow:none;white-space:normal;text-align:left}
+    .card .plate .cno{display:block;color:var(--ml-ink-3);letter-spacing:.1em} .card .plate .ct,.card .plate .ct.l5,.card .plate .ct.l6{display:block;margin:1px 0 0;font-size:.92rem;letter-spacing:.02em;line-height:1.4;white-space:nowrap}
+    .card .cap{inset:auto auto auto 0;position:static;background:none;padding:0}
     .koza{min-height:600px} .koza .text{padding:0 var(--ml-gutter) 36px} .koza svg.lines{display:none}
     .koza .veil{background:linear-gradient(180deg,rgba(3,6,15,.5) 0,rgba(3,6,15,0) 18%,rgba(3,6,15,0) 40%,rgba(3,6,15,.9) 72%,var(--ml-bg) 100%)}
     .mekuri{top:calc(var(--bar-h) + 18px);right:var(--ml-gutter);padding:14px 9px} .mekuri .t{font-size:26px} .mekuri .t.long{font-size:17px;letter-spacing:.04em}
     .koza .act .ml-btn{flex:1 1 auto}
-    .list{grid-template-columns:repeat(5,128px)}
     .ml-panel{padding:14px var(--ml-gutter)}
   }
   @media (prefers-reduced-motion:reduce){ .koza .lines .draw{animation:none;stroke-dashoffset:0} .ml-btn,.ml-btn::after,.card img{transition:none} }
@@ -144,9 +148,9 @@
 <meta name="theme-color" content="#03060f">
 </head>
 <body>
-<script src="loader/loader.js" data-title="Qualia/yose" data-en="told by Aoi" data-icon="favicon/icon.svg" data-max="8000"></script>   <!-- mitsulab 共通の読み込み画面（01_経営/03_対外書類/12_ブランド/loader・2026-10-09） -->
+<script src="loader/loader.js" data-title="寄席 胡蝶亭" data-en="told by Aoi" data-icon="favicon/icon.svg" data-max="8000"></script>   <!-- mitsulab 共通の読み込み画面 -->
 <header class="bar">
-  <a class="name" href="#koza"><b>Qualia/yose</b></a>
+  <a class="name" href="#koza"><b>寄席 胡蝶亭</b></a>
 </header>
 
 <main>
@@ -160,7 +164,7 @@
     <div class="mekuri" aria-hidden="true"><span class="no" id="mNo"></span><span class="t" id="mT"></span></div>
     <div class="text">
       <div style="max-width:1124px;margin:0 auto">
-        <p class="kicker ml-kicker"><span>Qualia Layer ── 語り</span> ／ <span lang="en">told by Aoi</span></p>
+        <p class="kicker ml-kicker"><span>語り手 碧</span></p>
         <h1 id="title"></h1>
         <p class="yomi" id="yomi"></p>
         <p class="lead" id="lead"></p>
@@ -177,7 +181,7 @@
 
   <section class="bangumi" id="bangumi">
     <div style="max-width:1124px;margin:0 auto">
-      <h2><span data-ja>番組</span><span data-en hidden lang="en">Program</span><span class="ml-en">eight stories</span></h2>
+      <h2><span data-ja>番組</span><span data-en hidden lang="en">Program</span><span class="ml-en">nine stories</span></h2>
       <ul class="list" id="list"></ul>
     </div>
   </section>
@@ -197,11 +201,11 @@
 
   <section class="sec about" id="about">
     <div style="max-width:1124px;margin:0 auto">
-      <h2><span data-ja>Qualia/yose のこと</span><span data-en hidden lang="en">About Qualia/yose</span><span class="ml-en">about</span></h2>
+      <h2><span data-ja>寄席 胡蝶亭のこと</span><span data-en hidden lang="en">About this yose</span><span class="ml-en">about</span></h2>
       <div data-ja>
         <p style="font-family:var(--ml-serif);font-size:1.05rem;color:var(--ml-ink)">蜂の目、みみずの耳、犬の鼻、写真機の目。ほかのものが受けとっている世界を、噺に訳して聞く。聞いたあと、いつもの世界の見え方が変わります。</p>
         <p>まくらでは本に書いてある事実だけを話し、本題は江戸の作り話、サゲで笑って締めます。事実の典拠は演目ごとに載せています。高座は、森の見える大きな窓のある間に見立てたもので、話の展開で窓の外が町屋や夜空へ静かに移ります。碧はまくらを話しながら羽織を脱ぎ、脱ぎ終えたところで本題に入ります。扇子と手拭いで物を見立てます。</p>
-        <p>mitsulab は、ほかの生き物や機械や環境の受けとり方を、人の感覚へ写した一枚を Qualia Layer と呼んでいます。Qualia/yose は、その一枚を「語り」で重ねる層です。語り手の碧（あおい）は、層と層のあいだを渡って訳す役。ほかのものの感じ方そのものは渡せないので、典拠にもとづいて訳した模式として語ります。碧は断定しません。典拠のない事実を作りません。はじめての方は <a href="?e=hachi#koza" data-pick="hachi">《蜂の目》</a>（約 5 分）からどうぞ。動画の向き（横・縦）は、画面の形に合わせて選ばれます。</p>
+        <p>寄席 胡蝶亭は、ほかの生き物や機械や環境の受けとり方を、「語り」で人の感覚へ写します。語り手の碧（あおい）は、受けとり方と受けとり方のあいだを渡って訳す役。ほかのものの感じ方そのものは渡せないので、典拠にもとづいて訳した模式として語ります。碧は断定しません。典拠のない事実を作りません。はじめての方は <a href="?e=hachi#koza" data-pick="hachi">《蜂の目》</a>（約 5 分）からどうぞ。動画の向き（横・縦）は、画面の形に合わせて選ばれます。</p>
       </div>
       <div data-en hidden lang="en">
         <p><strong>How rakugo works.</strong> One storyteller sits on a cushion and plays every character. When the head turns to the audience's right, it is the younger, livelier man (Hachi); turned to the left, it is the older, calmer one (the landlord or the old man next door). A folded fan and a small cloth stand in for a pipe, a book, a broom or a door. The talk opens with a few true facts (the <i>makura</i>), slips into a made-up tale, and ends on one punch line (the <i>sage</i>), followed by a bow.</p>
@@ -358,7 +362,7 @@ function show(slug) {
   $("#src").innerHTML = S.map(([f, r]) => `<li>${f}<span class="ref">${r}</span></li>`).join("");
   $("#srcNote").hidden = !(en && !w.srcEn);
   $("#warn").textContent = w.warn ? "※ " + w.warn : "";
-  document.title = en ? `${w.en} — Qualia/yose` : `${w.t} ── Qualia/yose`;
+  document.title = en ? `${w.en} — mitsulab yose` : `${w.t} ── 寄席 胡蝶亭`;
   document.querySelectorAll(".card").forEach(c => c.setAttribute("aria-current", String(c.dataset.slug === cur)));
 }
 function play() {
