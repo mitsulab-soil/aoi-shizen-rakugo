@@ -1,7 +1,7 @@
 
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildHall, buildQualia, buildKage } from './hall.js?v=20261223b';
+import { buildHall, buildQualia, buildKage } from './hall.js?v=20270101k';
 import { createPhoto, yomu } from './yose/photo.js?v=20261225b';
 import { ENM, QL } from './enmoku.js?v=20261223b';
 

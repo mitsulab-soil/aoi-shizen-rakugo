@@ -22,7 +22,7 @@ export async function buildHall(ctx) {
   });
   const HINOKI = PH ? null : pbr('hinoki_planks'), SUGI = PH ? null : pbr('japanese_cedar_planks');
   // 2026-11-21 本人「木は歴史のひだを重ねた趣深いものに」：床と壁は年月を経た古材（Poly Haven CC0 の old_wood_floor・dark_wooden_planks）
-  const OLD = PH ? null : pbr('old_wood_floor'), DARK = pbr('dark_wooden_planks');
+  const OLD = PH ? null : pbr('old_wood_floor'), DARK = PH ? { map: new THREE.Texture(), normalMap: new THREE.Texture(), roughnessMap: new THREE.Texture() } : pbr('dark_wooden_planks');   // 写実の場では、この板はどこにも映らない（券売機の箱も画のほう）ので読まない（2027-01-01 起動を軽く）
   function texMat(T, rx, ry, color, rough = 0.6, gloss = 0) {
     // 古材の艶（手と足に磨かれた上澄み）は薄い clearcoat で。スマホは軽い材質のまま
     const m = gloss && !LITE ? new THREE.MeshPhysicalMaterial({ color, roughness: rough, envMapIntensity: 0.5, normalScale: new THREE.Vector2(1.0, 1.0), clearcoat: gloss, clearcoatRoughness: 0.42 })
