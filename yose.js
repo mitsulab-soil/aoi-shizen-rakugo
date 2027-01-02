@@ -85,7 +85,7 @@ try { await renderer.compileAsync(scene, camera); } catch (e) {}   // 2026-11-03
 window.__hallReady = true; UI.hallReady(HL); dispatchEvent(new Event('hallready')); if (PHO) (q.get('e') ? Promise.resolve() : PHO.stage(HL)).catch(e => console.warn(e)).then(() => PHO.rest(['kido', 'aisle', 'naka', 'mae', 'sajiki']));
 const vrmBuf = yomu(BASE + 'aoi/aoi_kouza.vrm', 'arrayBuffer');
 // 碧と仕上げの部品は、木戸が動きだしてから読む（起動を軽く）
-const [{ GLTFLoader }, { EffectComposer }, { RenderPass }, { BokehPass }, { UnrealBloomPass }, { ShaderPass }, { OutputPass }, { MeshoptDecoder }, { VRMLoaderPlugin, VRMUtils }, RK, HC] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/RenderPass.js'), import('three/addons/postprocessing/BokehPass.js'), import('three/addons/postprocessing/UnrealBloomPass.js'), import('three/addons/postprocessing/ShaderPass.js'), import('three/addons/postprocessing/OutputPass.js'), import('three/addons/libs/meshopt_decoder.module.js'), import('@pixiv/three-vrm'), import('./yose/kit/rakugo.js'), import('./yose/kit/haori_cloth.js')]);
+const [{ GLTFLoader }, { EffectComposer }, { RenderPass }, { BokehPass }, { UnrealBloomPass }, { ShaderPass }, { OutputPass }, { MeshoptDecoder }, { VRMLoaderPlugin, VRMUtils }, RK, HC] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/RenderPass.js'), import('three/addons/postprocessing/BokehPass.js'), import('three/addons/postprocessing/UnrealBloomPass.js'), import('three/addons/postprocessing/ShaderPass.js'), import('three/addons/postprocessing/OutputPass.js'), import('three/addons/libs/meshopt_decoder.module.js'), import('@pixiv/three-vrm'), import('./yose/kit/rakugo.js'), import('./yose/kit/haori_cloth.js?v=20270103a')]);
 // 2026-11-22：碧の読み込みは演目を選ぶあいだに先に始める（座ってからの待ちを短く）
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); loader.register(p => new VRMLoaderPlugin(p));
 const gltfP = vrmBuf.then(b => loader.parseAsync(b, BASE + 'aoi/'));
@@ -2113,6 +2113,9 @@ function createCamera() {
       // 画角：見たい高さ（h）と、その 0.8 倍の幅が、縦長の画面でも入るように
       const hh = Math.max(camera.aspect < 0.8 ? 0.5 : 0, curH) * st.zoom, tv = Math.max(hh / dist, (hh * curWF) / dist / camera.aspect);
       camera.fov = Math.max(6, Math.min(72, THREE.MathUtils.radToDeg(2 * Math.atan(tv))));
+      // 2027-01-03 横向きの低い画面の木戸：同じ目の場所のまま、画の中で券売機に寄る（始まりの一枚と同じ切り取り）。歩き出したら元の広さへ
+      const yk = st.phase === 'kido' || st.phase === 'walk' ? window.__yoko?.(W, H) : null, yw = !yk ? 0 : st.phase === 'kido' ? 1 : 1 - ease((now - st.t0) / (WALK_SECONDS * 0.5));
+      if (yw > 0) { const q = 1 - yw + yw / yk[0]; camera.setViewOffset(W, H, yk[1] * yw, yk[2] * yw, W * q, H * q); } else if (camera.view?.enabled) camera.clearViewOffset();
       camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
       return { dist, h: hh };
     },

@@ -54,6 +54,9 @@ export class GarmentCloth {
   step(T0, T1, pin, col, { dt = 1 / 30, sub = 4, iter = 6, damp = 0.985, g = 9.8, fric = 0.75 } = {}) {
     const X = this.X, Xp = this.Xp, np = this.np, e = this.edges, R = this.rest, h = dt / sub;
     const T = new Float32Array(np * 3), caps = col.caps0.map(c => c.slice());
+    // 2027-01-03 速く：留めの強さは一こまのあいだ変わらないので、動かせる辺だけを先に拾っておく（結果は前と同じ）
+    const M = R.length, AI = this._ai || (this._ai = new Int32Array(M * 2)), AR = this._ar || (this._ar = new Float64Array(M)), AW = this._aw || (this._aw = new Float64Array(M * 2)); let m = 0;
+    for (let k = 0; k < M; k++) { const A = e[k * 2], B = e[k * 2 + 1], wa = 1 - pin[A], wb = 1 - pin[B]; if (wa + wb < 1e-6) continue; AI[m * 2] = A * 3; AI[m * 2 + 1] = B * 3; AR[m] = R[k]; AW[m * 2] = wa; AW[m * 2 + 1] = wb; m++; }
     for (let s = 1; s <= sub; s++) {
       const a = s / sub;
       for (let i = 0; i < np * 3; i++) T[i] = T0[i] + (T1[i] - T0[i]) * a;
@@ -68,14 +71,13 @@ export class GarmentCloth {
       }
       for (let it = 0; it < iter; it++) {
         // 長さ（伸びはほとんど許さず、縮みは少しだけ許す＝布はたわむ）
-        for (let k = 0; k < R.length; k++) {
-          const A = e[k * 2], B = e[k * 2 + 1], ia = A * 3, ib = B * 3;
+        for (let k = 0; k < m; k++) {
+          const ia = AI[k * 2], ib = AI[k * 2 + 1];
           const dx = X[ib] - X[ia], dy = X[ib + 1] - X[ia + 1], dz = X[ib + 2] - X[ia + 2];
-          const d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-9, r = R[k];
-          let diff = (d - r) / d; if (diff < 0) diff *= 0.35;
-          // 留めの強い点ほど重い（動きにくい）。両方が留められていれば、ほとんど動かさない
-          const wa = 1 - pin[A], wb = 1 - pin[B]; if (wa + wb < 1e-6) continue;
-          const ka = diff * wa * 0.5, kb = diff * wb * 0.5;
+          const d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-9;
+          let diff = (d - AR[k]) / d; if (diff < 0) diff *= 0.35;
+          // 留めの強い点ほど重い（動きにくい）
+          const ka = diff * AW[k * 2] * 0.5, kb = diff * AW[k * 2 + 1] * 0.5;
           X[ia] += dx * ka; X[ia + 1] += dy * ka; X[ia + 2] += dz * ka;
           X[ib] -= dx * kb; X[ib + 1] -= dy * kb; X[ib + 2] -= dz * kb;
         }
@@ -89,13 +91,16 @@ export class GarmentCloth {
     const v = this._v || (this._v = new THREE.Vector3());
     // 胴（体の向きに付いた、高さごとの楕円）。こまの頭と終わりの行列を、近い方で使う（小刻みのあいだの体の動きは小さい）
     for (const tc of col.torso || []) {
-      const inv = a < 0.5 ? tc.inv0 : tc.inv1, mat = a < 0.5 ? tc.mat0 : tc.mat1, S = tc.sl;
+      const inv = a < 0.5 ? tc.inv0 : tc.inv1, mat = a < 0.5 ? tc.mat0 : tc.mat1, S = tc.sl, I = inv.elements;
       for (let p = 0; p < np; p++) {
-        const i = p * 3; v.set(X[i], X[i + 1], X[i + 2]).applyMatrix4(inv);
+        if (pin[p] >= 0.999) continue;
+        const i = p * 3, x = X[i], y = X[i + 1], z = X[i + 2], w = 1 / (I[3] * x + I[7] * y + I[11] * z + I[15]);
+        v.y = (I[1] * x + I[5] * y + I[9] * z + I[13]) * w;
         const k = Math.floor((v.y - S.y0) / S.dy); if (k < 0 || k >= S.n || !(S.ax[k] > 0)) continue;
+        v.x = (I[0] * x + I[4] * y + I[8] * z + I[12]) * w; v.z = (I[2] * x + I[6] * y + I[10] * z + I[14]) * w;
         const dx = v.x - S.cx[k], dz = v.z - S.cz[k], ax = S.ax[k] + S.m, az = (dz > 0 ? S.azF[k] : S.azB[k]) + S.m;
         const q = (dx / ax) * (dx / ax) + (dz / az) * (dz / az);
-        if (q >= 1 || pin[p] >= 0.999) continue;
+        if (q >= 1) continue;
         const f = 1 + (1 / Math.sqrt(Math.max(q, 1e-6)) - 1) * Math.min(1, (1 - pin[p]) * 3); v.x = S.cx[k] + dx * f; v.z = S.cz[k] + dz * f;
         v.applyMatrix4(mat);
         X[i] = v.x; X[i + 1] = v.y; X[i + 2] = v.z;
@@ -105,8 +110,10 @@ export class GarmentCloth {
     // 腕・脚・手（カプセル）
     for (const c of caps) {
       const [ax, ay, az, bx, by, bz, r] = c, abx = bx - ax, aby = by - ay, abz = bz - az, L2 = abx * abx + aby * aby + abz * abz || 1e-9;
+      const q = r + 1e-6, x0 = Math.min(ax, bx) - q, x1 = Math.max(ax, bx) + q, y0 = Math.min(ay, by) - q, y1 = Math.max(ay, by) + q, z0 = Math.min(az, bz) - q, z1 = Math.max(az, bz) + q;   // 囲む箱の外は、計算するまでもなく当たらない
       for (let p = 0; p < np; p++) {
-        const i = p * 3, px = X[i] - ax, py = X[i + 1] - ay, pz = X[i + 2] - az;
+        const i = p * 3, X0 = X[i], X1 = X[i + 1], X2 = X[i + 2]; if (X0 < x0 || X0 > x1 || X1 < y0 || X1 > y1 || X2 < z0 || X2 > z1) continue;
+        const px = X0 - ax, py = X1 - ay, pz = X2 - az;
         let u = (px * abx + py * aby + pz * abz) / L2; u = u < 0 ? 0 : u > 1 ? 1 : u;
         const dx = px - abx * u, dy = py - aby * u, dz = pz - abz * u, d2 = dx * dx + dy * dy + dz * dz;
         if (d2 >= r * r || pin[p] >= 0.999) continue;
